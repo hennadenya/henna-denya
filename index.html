@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Henna_denya – Henné à Nanterre</title>
+<style>
+:root{--bg:#f3efe7;--ink:#111;--mut:#6b6458}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--ink:#f3efe7;--mut:#b5ad9f}}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 Georgia,serif}
+header{text-align:center;padding:22px 12px 8px;letter-spacing:.5em}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;padding:12px}
+nav a,.btn{color:var(--ink);text-decoration:none;font:.72rem Helvetica,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+nav a.on{border-bottom:1px solid var(--ink)}
+main{max-width:540px;margin:0 auto;padding:0 16px 40px}
+section{display:none}section.on{display:block}
+h1{font:italic 300 clamp(3rem,15vw,5.5rem)/1 Georgia,serif;text-align:center;margin:60px 0 10px}
+h2{font:italic 400 1.5rem Georgia,serif;margin:28px 0 8px}
+.c{text-align:center}.m{color:var(--mut)}
+.btn{display:inline-block;background:var(--ink);color:var(--bg);padding:12px 20px;margin:14px 0}
+.row{display:flex;justify-content:space-between;padding:6px 0}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:20px}
+.gal figure{flex:0 0 66%;margin:0;scroll-snap-align:start;text-align:center}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover}
+footer{text-align:center;padding:20px;font-size:.85rem}
+a{color:inherit}
+</style></head>
+<body>
+<header>HENNA_DENYA</header>
+<nav><a href="#accueil">Accueil</a><a href="#tarifs">Tarifs</a><a href="#infos">Infos</a><a href="#acompte">Acompte</a><a href="#reserver">Réserver</a></nav>
+<main>
+<section id="accueil" class="on">
+<h1>Henna_denya</h1>
+<p class="c m">Nanterre · femmes uniquement</p>
+<p class="c"><a class="btn" href="#reserver">Réserver</a></p>
+</section>
+<section id="tarifs">
+<h2>Henné naturel</h2>
+<p class="m">Pour une main · jagua : + 2 € par prestation</p>
+<div class="row"><span>Henné XS</span><span>5 € · 5 min</span></div>
+<div class="row"><span>Henné S</span><span>8 € · 10 min</span></div>
+<div class="row"><span>Henné M</span><span>13 € · 20 min</span></div>
+<div class="row"><span>Henné L</span><span>16 € · 30 min</span></div>
+<div class="row"><span>Henné XL</span><span>18 € · 40 min</span></div>
+<div class="gal">
+<figure><img src="xs.jpg" alt="XS" onerror="this.parentNode.remove()"><figcaption>XS</figcaption></figure>
+<figure><img src="s.jpg" alt="S" onerror="this.parentNode.remove()"><figcaption>S</figcaption></figure>
+<figure><img src="m.jpg" alt="M" onerror="this.parentNode.remove()"><figcaption>M</figcaption></figure>
+<figure><img src="l.jpg" alt="L" onerror="this.parentNode.remove()"><figcaption>L</figcaption></figure>
+<figure><img src="xl.jpg" alt="XL" onerror="this.parentNode.remove()"><figcaption>XL</figcaption></figure>
+</div>
+<p class="c"><a class="btn" href="#reserver">Réserver</a></p>
+</section>
+<section id="infos">
+<h2>Lieu</h2><p>Nanterre. L’adresse exacte vous est communiquée la veille de votre rendez-vous.</p>
+<h2>Horaires</h2><p>Mercredi 14h – 19h · vendredi 15h – 21h · samedi et dimanche 9h – 21h.<br>Vacances scolaires (zone C) : tous les jours, 9h – 21h.</p>
+<h2>Réservé aux femmes</h2><p>Aucun homme n’est accepté.</p>
+</section>
+<section id="acompte">
+<h2>Acompte obligatoire</h2>
+<p>Un acompte de 50 % du prix est obligatoire. Sans acompte, votre rendez-vous n’est pas confirmé.</p>
+<div class="row"><span>Henné XS</span><span>2,50 € · jagua 3,50 €</span></div>
+<div class="row"><span>Henné S</span><span>4,00 € · jagua 5,00 €</span></div>
+<div class="row"><span>Henné M</span><span>6,50 € · jagua 7,50 €</span></div>
+<div class="row"><span>Henné L</span><span>8,00 € · jagua 9,00 €</span></div>
+<div class="row"><span>Henné XL</span><span>9,00 € · jagua 10,00 €</span></div>
+<h2>Comment régler</h2>
+<p>Paiement par PayPal : <a href="https://www.paypal.me/hennadenya" target="_blank" rel="noopener">paypal.me/hennadenya</a></p>
+</section>
+<section id="reserver">
+<h2>Réserver</h2>
+<p>Choisissez votre taille de henné et votre créneau en ligne.</p>
+<p><a class="btn" href="https://henna-denya.reservio.com/booking" target="_blank" rel="noopener">Choisir mon créneau</a></p>
+<p class="m">Acompte obligatoire : 50 % du prix. L’adresse à Nanterre vous est donnée la veille.</p>
+</section>
+</main>
+<footer>Suivez-moi : <a href="https://www.instagram.com/Henna_denya" target="_blank" rel="noopener">@Henna_denya</a></footer>
+<script>
+function go(){var h=location.hash.slice(1)||"accueil",f=0;
+document.querySelectorAll("section").forEach(function(s){var on=s.id==h;s.className=on?"on":"";if(on)f=1});
+if(!f)document.getElementById("accueil").className="on";
+document.querySelectorAll("nav a").forEach(function(a){a.className=a.getAttribute("href")=="#"+h?"on":""})}
+addEventListener("hashchange",go);go();
+</script>
+</body></html>
