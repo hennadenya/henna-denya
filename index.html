@@ -24,6 +24,25 @@ footer{text-align:center;padding:20px;font-size:.85rem}
 a{color:inherit}
 </style></head>
 <body>
+<script>
+/* ===== MON EMPLOI DU TEMPS : modifiez seulement les textes entre guillemets ===== */
+var PLANNING={
+ semaine:[
+  ["Lundi","Fermé"],
+  ["Mardi","Fermé"],
+  ["Mercredi","14h – 19h"],
+  ["Jeudi","Fermé"],
+  ["Vendredi","15h – 21h"],
+  ["Samedi","9h – 21h"],
+  ["Dimanche","9h – 21h"]
+ ],
+ vacances:"Vacances scolaires (zone C) : tous les jours, 9h – 21h.",
+ /* Pour ajouter une info (jour complet, absence...), écrivez entre les crochets, par exemple :
+    annonces:["Samedi 12 décembre : complet","Absente du 20 au 24 janvier"] */
+ annonces:[]
+};
+/* ===== FIN DE L'EMPLOI DU TEMPS ===== */
+</script>
 <header>HENNA_DENYA</header>
 <nav><a href="#accueil">Accueil</a><a href="#tarifs">Tarifs</a><a href="#infos">Infos</a><a href="#acompte">Acompte</a><a href="#reserver">Réserver</a></nav>
 <main>
@@ -34,7 +53,7 @@ a{color:inherit}
 </section>
 <section id="tarifs">
 <h2>Henné naturel</h2>
-<p class="m">Pour une main · jagua : + 2 € par prestation</p>
+<p class="m">Pour une main · jagua : + 5 € par prestation</p>
 <div class="row"><span>Henné XS</span><span>5 € · 5 min</span></div>
 <div class="row"><span>Henné S</span><span>8 € · 10 min</span></div>
 <div class="row"><span>Henné M</span><span>13 € · 20 min</span></div>
@@ -51,33 +70,40 @@ a{color:inherit}
 </section>
 <section id="infos">
 <h2>Lieu</h2><p>Nanterre. L’adresse exacte vous est communiquée la veille de votre rendez-vous.</p>
-<h2>Horaires</h2><p>Mercredi 14h – 19h · vendredi 15h – 21h · samedi et dimanche 9h – 21h.<br>Vacances scolaires (zone C) : tous les jours, 9h – 21h.</p>
+<h2>Horaires</h2><div class="plan"></div>
 <h2>Réservé aux femmes</h2><p>Aucun homme n’est accepté.</p>
 </section>
 <section id="acompte">
 <h2>Acompte obligatoire</h2>
 <p>Un acompte de 50 % du prix est obligatoire. Sans acompte, votre rendez-vous n’est pas confirmé.</p>
-<div class="row"><span>Henné XS</span><span>2,50 € · jagua 3,50 €</span></div>
-<div class="row"><span>Henné S</span><span>4,00 € · jagua 5,00 €</span></div>
-<div class="row"><span>Henné M</span><span>6,50 € · jagua 7,50 €</span></div>
-<div class="row"><span>Henné L</span><span>8,00 € · jagua 9,00 €</span></div>
-<div class="row"><span>Henné XL</span><span>9,00 € · jagua 10,00 €</span></div>
+<div class="row"><span>Henné XS</span><span>2,50 € · jagua 5,00 €</span></div>
+<div class="row"><span>Henné S</span><span>4,00 € · jagua 6,50 €</span></div>
+<div class="row"><span>Henné M</span><span>6,50 € · jagua 9,00 €</span></div>
+<div class="row"><span>Henné L</span><span>8,00 € · jagua 10,50 €</span></div>
+<div class="row"><span>Henné XL</span><span>9,00 € · jagua 11,50 €</span></div>
 <h2>Comment régler</h2>
 <p>Paiement par PayPal : <a href="https://www.paypal.me/hennadenya" target="_blank" rel="noopener">paypal.me/hennadenya</a></p>
 </section>
 <section id="reserver">
 <h2>Réserver</h2>
-<p>Choisissez votre taille de henné et votre créneau en ligne.</p>
-<p><a class="btn" href="https://henna-denya.reservio.com/booking" target="_blank" rel="noopener">Choisir mon créneau</a></p>
+<p>La réservation se fait en message privé sur Instagram. Indiquez votre taille de henné, henné ou jagua, et le créneau souhaité.</p>
+<p><a class="btn" href="https://ig.me/m/Henna_denya" target="_blank" rel="noopener">Réserver en message</a></p>
+<h2>Mes disponibilités</h2><div class="plan"></div>
 <p class="m">Acompte obligatoire : 50 % du prix. L’adresse à Nanterre vous est donnée la veille.</p>
 </section>
 </main>
 <footer>Suivez-moi : <a href="https://www.instagram.com/Henna_denya" target="_blank" rel="noopener">@Henna_denya</a></footer>
 <script>
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function plan(){var h="";
+PLANNING.semaine.forEach(function(j){h+='<div class="row"><span>'+esc(j[0])+'</span><span>'+esc(j[1])+'</span></div>'});
+if(PLANNING.vacances)h+='<p class="m">'+esc(PLANNING.vacances)+'</p>';
+if(PLANNING.annonces&&PLANNING.annonces.length){h+='<p><b>À savoir en ce moment</b></p>';PLANNING.annonces.forEach(function(a){h+='<p>'+esc(a)+'</p>'})}
+document.querySelectorAll(".plan").forEach(function(e){e.innerHTML=h})}
 function go(){var h=location.hash.slice(1)||"accueil",f=0;
 document.querySelectorAll("section").forEach(function(s){var on=s.id==h;s.className=on?"on":"";if(on)f=1});
 if(!f)document.getElementById("accueil").className="on";
 document.querySelectorAll("nav a").forEach(function(a){a.className=a.getAttribute("href")=="#"+h?"on":""})}
-addEventListener("hashchange",go);go();
+plan();addEventListener("hashchange",go);go();
 </script>
 </body></html>
