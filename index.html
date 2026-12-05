@@ -15,6 +15,7 @@ nav a{color:var(--ink);text-decoration:none}nav a.on{border-bottom:1px solid var
 main{max-width:540px;margin:0 auto;padding:0 16px 40px}
 h1{font:italic 300 clamp(3rem,15vw,5.5rem)/1 Georgia,serif;text-align:center;margin:60px 0 10px}
 h2{font:italic 400 1.5rem Georgia,serif;margin:28px 0 8px}
+h2.st{font-size:2rem;text-align:center;margin:10px 0 18px}
 .c{text-align:center}.m{color:var(--mut)}
 .btn,.chip{display:inline-block;background:var(--ink);color:var(--bg);padding:12px 18px;margin:6px 6px 6px 0;border:1px solid var(--ink);cursor:pointer;text-decoration:none;border-radius:0}
 .btn.sec,.chip{background:none;color:var(--ink)}.chip.on{background:var(--ink);color:var(--bg)}
@@ -25,7 +26,7 @@ h2{font:italic 400 1.5rem Georgia,serif;margin:28px 0 8px}
 .gal figure{flex:0 0 66%;margin:0;scroll-snap-align:start;text-align:center}
 .gal img{width:100%;aspect-ratio:1;object-fit:cover}
 label{display:block;margin-top:14px;color:var(--mut)}
-input,textarea{width:100%;padding:10px 0;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--ink);font:inherit;border-radius:0}
+input,textarea,select{width:100%;padding:10px 0;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--ink);font:inherit;border-radius:0}
 .ok{border:1px solid var(--ink);padding:14px;margin:16px 0}
 .bk{border-top:1px solid var(--mut);padding:12px 0}
 .tag{border:1px solid var(--ink);padding:1px 8px}
@@ -37,6 +38,27 @@ input,textarea{width:100%;padding:10px 0;background:transparent;color:var(--ink)
 .rev{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}
 .rev blockquote{flex:0 0 80%;scroll-snap-align:start;margin:0;border:1px solid var(--ink);padding:14px}
 section{scroll-margin-top:70px;padding:8px 0 24px;border-top:1px solid var(--mut)}section:first-child{border-top:0}
+.grp{margin-top:30px;padding-top:4px;border-top:1px solid var(--mut)}
+.cat{margin-top:26px;padding-top:14px;border-top:1px solid var(--mut)}
+.cat:first-of-type{border-top:0;margin-top:6px;padding-top:0}
+h3{font:italic 400 1.35rem Georgia,serif;margin:0 0 2px}
+.cn{font:.72rem Helvetica,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;margin:0 0 8px}
+.pr{display:flex;align-items:baseline;gap:8px;padding:8px 0}
+.pr b{font-weight:400}
+.pr i{flex:1;border-bottom:1px dotted var(--mut);min-width:12px}
+.pr .t{color:var(--mut);font:.72rem Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.pr .p{font-size:1.15rem;min-width:3.2em;text-align:right}
+.pr.a{opacity:0}
+.pr.a.go{animation:inn .5s ease forwards}
+@keyframes inn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.pr.a{opacity:1}.pr.a.go{animation:none}}
+.acc{border-top:1px solid var(--mut)}
+.acc:last-of-type{border-bottom:1px solid var(--mut)}
+.acb{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px 0;cursor:pointer;font:.78rem Helvetica,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+.acb:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+.acb .pl{font-size:1.4rem;letter-spacing:0;line-height:1}
+.acx{padding:0 0 18px}
+.acx>h2:first-child{margin-top:4px}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:540px;margin:auto;background:var(--bg);border:1px solid var(--ink);padding:14px;z-index:9}
 footer{text-align:center;padding:20px;font-size:.85rem}
 a{color:inherit}
@@ -67,7 +89,7 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
 /* Prestations : [nom, nom court, note, [[modèle, prix en €, durée en minutes], ...]] */
 const CATS=[
  ["Henné naturel","Henné","Pour une main",[["XS",5,5],["S",8,10],["M",13,20],["L",16,30],["XL",18,40]]],
- ["Tatouage au jagua – bras","Jagua bras","",[["Simple",15,30],["Moyen",20,45],["Chargé",25,60]]],
+ ["Tatouage au jagua – bras","Jagua bras","",[["Simple",15,15],["Moyen",20,20],["Chargé",25,25]]],
  ["Écriture au jagua","Écriture","",[["Main",5,10],["Dos simple",15,30],["Dos moyen",20,45],["Dos chargé",25,60]]]
 ];
 const STEP=30; /* les créneaux se proposent toutes les 30 minutes */
@@ -84,11 +106,11 @@ const eur=n=>Number(n).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFr
 const toM=t=>{const a=t.split(":");return +a[0]*60+ +a[1]},toT=m=>pad(Math.floor(m/60))+":"+pad(m%60),key=t=>t.replace(":","");
 const dead=s=>s==="annulé"||s==="refusé";
 const DAYS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
-const H={home:"accueil",tarifs:"tarifs",infos:"infos",acompte:"acompte",avis:"avis",book:"reserver",me:"compte",pro:"pro"};
-const NAV=[["home","Accueil"],["tarifs","Tarifs"],["infos","Infos"],["acompte","Acompte"],["avis","Avis"],["book","Réserver"],["me","Mon espace"]];
+const H={home:"accueil",savoir:"savoir",book:"reserver",me:"compte",pro:"pro"};
+const NAV=[["home","Accueil"],["savoir","À savoir"],["book","Réserver"],["me","Mon espace"]];
 
 let user=null,isAdmin=false,PROF={},S={},BUSY={},REL={},REV={},MY={},ALL={},ADDR="",sel={},notice="",subs=[];
-let active="accueil";
+let active="accueil",seen=false,io=null;
 
 /* ---------- horaires et créneaux ---------- */
 function hoursOf(d){
@@ -107,34 +129,41 @@ const notes=()=>Array.isArray(S.annonces)?S.annonces:Object.values(S.annonces||{
 /* ---------- pages ---------- */
 function planHtml(){let h="";[1,2,3,4,5,6,0].forEach(g=>{const v=S.hours&&S.hours[g]!==undefined?S.hours[g]:DEFH[g],m=String(v||"").match(/^(\d{1,2}:\d{2})-(\d{1,2}:\d{2})$/);
   h+=`<div class="row"><span>${DAYS[g]}</span><span>${m?nice([m[1],m[2]]):"Fermé"}</span></div>`});
-  h+=`<p class="m">Vacances scolaires (zone C) : tous les jours, 9h – 21h.</p>`;
-  const n=notes();if(n.length)h+=`<p><b>À savoir en ce moment</b></p>`+n.map(x=>`<p>${esc(x)}</p>`).join("");
+  h+=`<p class="m">Pendant les vacances scolaires (zone C), je suis disponible tous les jours, de 9h à 21h.</p>`;
+  const n=notes();if(n.length)h+=`<p><b>Infos du moment</b></p>`+n.map(x=>`<p>${esc(x)}</p>`).join("");
   return h}
 function revStrip(){const l=Object.entries(REV).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
-  return l.length?`<div class="rev">`+l.map(([u,r])=>`<blockquote><div>${"★".repeat(Math.min(5,r.stars|0))}${"☆".repeat(5-Math.min(5,r.stars|0))}</div><p>${esc(r.text)}</p><span class="m">${esc(r.name)}</span>${isAdmin?` <button class="btn sm sec" data-a="delrev" data-u="${esc(u)}">Supprimer</button>`:""}</blockquote>`).join("")+`</div>`:`<p class="m">Pas encore d’avis.</p>`}
+  return l.length?`<div class="rev">`+l.map(([u,r])=>`<blockquote><div>${"★".repeat(Math.min(5,r.stars|0))}${"☆".repeat(5-Math.min(5,r.stars|0))}</div><p>${esc(r.text)}</p><span class="m">${esc(r.name)}</span>${isAdmin?` <button class="btn sm sec" data-a="delrev" data-u="${esc(u)}">Supprimer</button>`:""}</blockquote>`).join("")+`</div>`:`<p class="m">Aucun avis pour le moment.</p>`}
 
 function homeTab(){return `<h1>Henna_denya</h1><p class="c m">Nanterre · femmes uniquement</p><p class="c"><a class="btn" href="#reserver">Réserver</a></p>`+(notes().length?`<div class="ok">${notes().map(esc).join("<br>")}</div>`:"")}
 const gal=()=>`<div class="gal">`+CATS[0][3].map(s=>`<figure><img src="${s[0].toLowerCase()}.jpg" alt="${s[0]}" onerror="this.parentNode.remove()"><figcaption>${s[0]}</figcaption></figure>`).join("")+`</div>`;
-function tarifsTab(){return `<h2>Nos prestations</h2>`+CATS.map((c,i)=>`<h2>${c[0]}</h2>${c[2]?`<p class="m">${c[2]}</p>`:""}`+c[3].map(s=>`<div class="row"><span>${c[1]} ${s[0]}</span><span>${s[1]} € · ${s[2]} min</span></div>`).join("")+(i===0?gal():"")).join("")+`<p class="c"><a class="btn" href="#reserver">Réserver</a></p>`}
-function infosTab(){return `<h2>Lieu</h2><p>Nanterre. L’adresse exacte vous est communiquée la veille de votre rendez-vous, dans « Mon espace ».</p><h2>Horaires</h2>${planHtml()}<h2>Réservé aux femmes</h2><p>Aucun homme n’est accepté.</p>`}
-function acompteTab(){return `<h2>Acompte obligatoire</h2><p>Un acompte de 50 % du prix est obligatoire, à régler une fois votre demande acceptée. Sans acompte, votre rendez-vous n’est pas confirmé.</p>`+CATS.map(c=>`<p><b>${c[0]}</b></p>`+c[3].map(s=>`<div class="row"><span>${c[1]} ${s[0]}</span><span>${eur(s[1]/2)}</span></div>`).join("")).join("")+`<h2>Comment régler</h2><p>Paiement par PayPal : <a href="${PAYPAL}" target="_blank" rel="noopener">paypal.me/hennadenya</a></p>`}
+function tarifsTab(){let n=0;return `<h2>Tarifs</h2>`+CATS.map((c,i)=>`<div class="cat"><h3>${c[0]}</h3>${c[2]?`<p class="m cn">${c[2]}</p>`:""}`+c[3].map(s=>`<div class="pr${seen?"":" a"}" style="animation-delay:${(n++*0.12).toFixed(2)}s"><b>${c[1]} ${s[0]}</b><i></i><span class="t">${s[2]} min</span><span class="p">${s[1]} €</span></div>`).join("")+`</div>`+(i===0?gal():"")).join("")}
+function infosTab(){return `<h2>Lieu</h2><p>Je vous reçois à Nanterre. Je vous envoie l’adresse exacte la veille de votre rendez-vous, dans « Mon espace ».</p><h2>Horaires</h2>${planHtml()}<h2>Réservé aux femmes</h2><p>Mon espace est réservé aux femmes : les hommes ne sont pas acceptés.</p>`}
+function acompteTab(){return `<h2>Acompte obligatoire</h2><p>Pour confirmer votre rendez-vous, je vous demande un acompte de 50 % du prix, à régler une fois votre demande acceptée. Sans acompte, le créneau n’est pas réservé.</p>`+CATS.map(c=>`<p><b>${c[0]}</b></p>`+c[3].map(s=>`<div class="row"><span>${c[1]} ${s[0]}</span><span>${eur(s[1]/2)}</span></div>`).join("")).join("")+`<h2>Comment régler</h2><p>Le paiement se fait par PayPal : <a href="${PAYPAL}" target="_blank" rel="noopener">paypal.me/hennadenya</a></p>`}
 
 function avisTab(){const mine=REV[user&&user.uid]||null,cur=sel.st||(mine&&mine.stars)||0,txt=sel.rt!=null?sel.rt:(mine?mine.text:"");
-  let f;if(!user)f=`<p class="m">Connectez-vous dans <a href="#compte">Mon espace</a> pour laisser un avis.</p>`;
+  let f;if(!user)f=`<p class="m">Pour laisser un avis, connectez-vous dans <a href="#compte">Mon espace</a>.</p>`;
   else f=`<label>Votre note</label>`+[1,2,3,4,5].map(n=>`<button class="chip ${cur===n?"on":""}" data-a="star" data-v="${n}">${n} ★</button>`).join("")+`<label>Votre avis</label><textarea id="rt" rows="3" maxlength="400">${esc(txt)}</textarea><p><button class="btn" data-a="sendrev">${mine?"Modifier mon avis":"Publier mon avis"}</button></p>`;
   return `<h2>Avis</h2>${revStrip()}<h2>Laisser un avis</h2>${f}`}
+
+const strip=h=>h.replace(/^<h2>.*?<\/h2>/,"");
+const ITEMS=[
+ [" ","Lieu",()=>`<p>Je vous reçois à Nanterre. Je vous envoie l’adresse exacte la veille de votre rendez-vous, dans « Mon espace ».</p>`],
+ ["femmes","Une prestation beauté entre femmes.",()=>`<p>Les rendez vous sont réservées aux femmes : Donc les hommes ne sont pas acceptés.</p>`],
+ ["tarifs","Tarifs",()=>strip(tarifsTab())],
+ ["acompte","Acompte",()=>strip(acompteTab())]
+];
+function savoirTab(){return `<h2 class="st">À savoir</h2>`+ITEMS.map(it=>{const o=sel.op&&sel.op[it[0]];return `<div class="acc"><button class="acb" data-a="tg" data-v="${it[0]}" aria-expanded="${o?"true":"false"}"><span>${it[1]}</span><span class="pl">${o?"–":"+"}</span></button>${o?`<div class="acx">${it[2]()}</div>`:""}</div>`}).join("")+`<p class="c" style="margin-top:26px"><a class="btn" href="#reserver">Réserver</a></p>`}
 
 function authBox(){return `<h2>Connexion</h2><label>Adresse e-mail</label><input id="em" type="email" autocomplete="email"><label>Mot de passe (6 caractères minimum)</label><input id="pw" type="password" autocomplete="current-password"><p><button class="btn" data-a="login">Se connecter</button><button class="btn sec" data-a="signup">Créer mon compte</button></p><p><button class="btn sec" data-a="google">Continuer avec Google</button></p><p><button class="lnk" data-a="reset">Mot de passe oublié ?</button></p>`}
 
 function meTab(){if(!user)return authBox();
   const l=Object.entries(MY).map(([id,b])=>({...b,id})).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),today=ymd(new Date());
-  const st=b=>b.status==="en attente"?`<br><span class="m">Demande en cours de validation.</span>`:b.status==="refusé"?`<br><span class="m">Demande refusée. Vous pouvez choisir un autre créneau.</span>`:b.status==="annulé"||b.paid?"":`<br>Demande acceptée ✓ Acompte à régler : <b>${eur(b.acompte)}</b> · <a href="${PAYPAL}" target="_blank" rel="noopener">payer par PayPal</a>`;
+  const st=b=>b.status==="en attente"?`<br><span class="m">Votre demande est en cours de validation.</span>`:b.status==="refusé"?`<br><span class="m">Votre demande n’a pas pu être acceptée. Vous pouvez choisir un autre créneau.</span>`:b.status==="annulé"||b.paid?"":`<br>Demande acceptée ✓ Il ne reste qu’à régler l’acompte : <b>${eur(b.acompte)}</b> · <a href="${PAYPAL}" target="_blank" rel="noopener">payer par PayPal</a>`;
   return `<h2>Mon compte</h2><p class="m">${esc(user.email)}</p><label>Prénom et nom</label><input id="pn" value="${esc(PROF.nom||"")}"><label>Téléphone</label><input id="pt" type="tel" value="${esc(PROF.tel||"")}"><p><button class="btn" data-a="saveprof">Enregistrer</button><button class="btn sec" data-a="logout">Se déconnecter</button></p><h2>Mes rendez-vous</h2>`+
-  (l.length?l.map(b=>`<div class="bk"><b>${esc(fmt(b.date))} à ${esc(b.time)}</b><br>${esc(b.type)} ${esc(b.svc)} <span class="tag">${esc(b.status)}</span>${b.paid?` <span class="tag">Acompte reçu</span>`:""}${st(b)}${!dead(b.status)?(REL[b.date]?`<div class="ok">📍 ${esc(REL[b.date].address||REL[b.date])}</div>`:`<br><span class="m">Adresse communiquée la veille.</span>`):""}${!dead(b.status)&&b.date>=today?`<div><button class="btn sm sec" data-a="mycancel" data-id="${b.id}">${sel.cf==="c"+b.id?"Confirmer l’annulation":"Annuler"}</button></div>`:""}</div>`).join(""):`<p class="m">Aucun rendez-vous pour l’instant.</p>`)}
+  (l.length?l.map(b=>`<div class="bk"><b>${esc(fmt(b.date))} à ${esc(b.time)}</b><br>${esc(b.type)} ${esc(b.svc)} <span class="tag">${esc(b.status)}</span>${b.paid?` <span class="tag">Acompte reçu</span>`:""}${st(b)}${!dead(b.status)?(REL[b.date]?`<div class="ok">📍 ${esc(REL[b.date].address||REL[b.date])}</div>`:`<br><span class="m">Vous recevrez l’adresse la veille.</span>`):""}${!dead(b.status)&&b.date>=today?`<div><button class="btn sm sec" data-a="mycancel" data-id="${b.id}">${sel.cf==="c"+b.id?"Confirmer l’annulation":"Annuler"}</button></div>`:""}</div>`).join(""):`<p class="m">Aucun rendez-vous pour l’instant.</p>`)}
 
 function bookTab(){
-  if(!user)return `<h2>Réserver</h2><p>Connectez-vous ou créez votre compte pour réserver.</p><a class="btn" href="#compte">Se connecter</a>`;
-  if(!PROF.nom||!PROF.tel)return `<h2>Réserver</h2><p>Complétez d’abord votre nom et votre téléphone dans « Mon espace ».</p><a class="btn" href="#compte">Mon espace</a>`;
   const ci=sel.ci||0,C=CATS[ci],sv=C[3][sel.sz],dur=sv?sv[2]:30;let h=`<h2>Réserver</h2><label>Prestation</label>`+CATS.map((c,i)=>`<button class="chip ${ci===i?"on":""}" data-a="cat" data-v="${i}">${c[0]}</button>`).join("")+`<label>Taille / modèle</label>`+C[3].map((s,i)=>`<button class="chip ${sel.sz===i?"on":""}" data-a="size" data-v="${i}">${s[0]} · ${s[1]} € · ${s[2]} min</button>`).join("");
   if(sv){const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+(sel.mo||0));const y=base.getFullYear(),m=base.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),mo=sel.mo||0,today=ymd(new Date());
     h+=`<label>Date</label><div class="calh"><button class="btn sm sec" data-a="mo" data-v="-1" ${mo<=0?"disabled":""}>‹</button><b>${esc(base.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}</b><button class="btn sm sec" data-a="mo" data-v="1" ${mo>=3?"disabled":""}>›</button></div><div class="cal">`+["L","M","M","J","V","S","D"].map(x=>`<i>${x}</i>`).join("");
@@ -142,8 +171,8 @@ function bookTab(){
     for(let d=1;d<=n;d++){const k=y+"-"+pad(m+1)+"-"+pad(d),ok=k>=today&&free(k,dur).length>0;h+=ok?`<button class="d f ${sel.date===k?"on":""}" data-a="day" data-v="${k}">${d}</button>`:`<span class="d">${d}</span>`}
     h+=`</div>`;
     if(sel.date)h+=`<label>Heure — ${esc(fmt(sel.date))}</label>`+free(sel.date,dur).map(t=>`<button class="chip ${sel.time===t?"on":""}" data-a="time" data-v="${t}">${t}</button>`).join("");
-    if(sel.date&&sel.time){const tot=sv[1];h+=`<div class="ok">Total : <b>${eur(tot)}</b> · acompte obligatoire (50 %) : <b>${eur(tot/2)}</b><br><span class="m">Je valide votre demande, puis vous réglez l’acompte par PayPal. L’adresse vous est donnée la veille.</span></div><button class="btn" data-a="book">Envoyer ma demande</button>`}}
-  else h+=`<p class="m">Choisissez une taille pour voir les créneaux libres.</p>`;
+    if(sel.date&&sel.time){const tot=sv[1];h+=`<div class="ok">Total : <b>${eur(tot)}</b> · acompte obligatoire (50 %) : <b>${eur(tot/2)}</b><br><span class="m">Une fois votre demande acceptée, vous réglez l’acompte par PayPal. Je vous envoie l’adresse la veille.</span></div>`+(!user?`<p class="m">Connectez-vous ou créez votre compte pour envoyer votre demande. Votre choix est conservé.</p><a class="btn" href="#compte">Me connecter pour envoyer</a>`:(!PROF.nom||!PROF.tel)?`<p class="m">Ajoutez votre nom et votre téléphone pour envoyer votre demande. Votre choix est conservé.</p><a class="btn" href="#compte">Compléter mon compte</a>`:`<button class="btn" data-a="book">Envoyer ma demande</button>`)}}
+  else h+=`<p class="m">Choisissez une taille pour voir les créneaux disponibles.</p>`;
   return h}
 
 function proTab(){
@@ -156,6 +185,7 @@ function proTab(){
   if(due)h+=`<div class="ok"><b>Adresse à envoyer</b><br>Des rendez-vous ont lieu demain.<br><button class="btn" data-a="release" data-v="${tom}">Libérer l’adresse pour demain</button></div>`;
   all.sort((a,b)=>(a.status==="en attente"?0:1)-(b.status==="en attente"?0:1)||(a.date+a.time).localeCompare(b.date+b.time));
   h+=`<h2>Demandes</h2>`+(all.length?all.map(b=>`<div class="bk"><b>${esc(fmt(b.date))} à ${esc(b.time)}</b> · ${esc(b.type)} ${esc(b.svc)} <span class="tag">${esc(b.status)}</span>${b.paid?` <span class="tag">acompte reçu</span>`:""}<br><span class="m">${esc(b.nom)} · ${esc(b.tel)} · ${esc(b.email)}<br>Total ${eur(b.total)} · acompte ${eur(b.acompte)}</span><div>${b.status==="en attente"?`<button class="btn sm" data-a="accept" data-u="${b.u}" data-id="${b.id}">Accepter</button><button class="btn sm sec" data-a="refuse" data-u="${b.u}" data-id="${b.id}">${sel.cf==="r"+b.id?"Confirmer le refus":"Refuser"}</button>`:""}${b.status==="accepté"?`<button class="btn sm" data-a="paid" data-u="${b.u}" data-id="${b.id}">Acompte reçu</button>`:""}${!dead(b.status)&&!REL[b.date]?`<button class="btn sm sec" data-a="release" data-v="${b.date}">Libérer l’adresse</button>`:""}${!dead(b.status)?`<button class="btn sm sec" data-a="acancel" data-u="${b.u}" data-id="${b.id}">${sel.cf==="a"+b.id?"Confirmer l’annulation":"Annuler"}</button>`:""}</div></div>`).join(""):`<p class="m">Aucune demande.</p>`);
+  h+=`<h2>Ajouter un rendez-vous</h2><label>Nom de la cliente</label><input id="rn"><label>Téléphone</label><input id="rt2" type="tel"><label>Prestation</label><select id="rs">`+CATS.map((c,i)=>c[3].map((s,j)=>`<option value="${i},${j}">${esc(c[1])} ${esc(s[0])} · ${s[1]} € · ${s[2]} min</option>`).join("")).join("")+`</select><label>Date</label><input id="rd" type="date" min="${today}"><label>Heure</label><input id="rh" type="time" step="1800"><p><button class="btn" data-a="addrdv">Ajouter le rendez-vous</button></p>`;
   h+=`<h2>Mes horaires</h2><p class="m">Format 14:00-19:00, vide si fermé.</p>`+[1,2,3,4,5,6,0].map(g=>`<label>${DAYS[g]}</label><input id="hr${g}" value="${esc(S.hours&&S.hours[g]!==undefined?S.hours[g]:DEFH[g])}">`).join("")+`<p><button class="btn" data-a="savehours">Enregistrer les horaires</button></p>`;
   h+=`<h2>Jours fermés</h2><label>Date</label><input id="cd" type="date" min="${today}"><p><button class="btn" data-a="close">Fermer ce jour</button></p>`+Object.keys(S.closed||{}).sort().filter(d=>d>=today).map(d=>`<div class="row"><span>${esc(fmt(d))}</span><button class="btn sm sec" data-a="unclose" data-v="${d}">Rouvrir</button></div>`).join("");
   h+=`<h2>Annonces</h2><p class="m">Une par ligne (jour complet, absence…).</p><textarea id="an" rows="3">${esc(notes().join("\n"))}</textarea><p><button class="btn" data-a="saveann">Enregistrer</button></p>`;
@@ -163,14 +193,21 @@ function proTab(){
   return h}
 
 /* ---------- affichage ---------- */
+function watchTarifs(){
+  if(io){io.disconnect();io=null}
+  if(seen)return;
+  const el=document.querySelector("#savoir .cat");if(!el)return;
+  io=new IntersectionObserver(e=>{if(e[0].isIntersecting){seen=true;document.querySelectorAll(".pr.a").forEach(x=>x.classList.add("go"));io.disconnect();io=null}},{threshold:.25});
+  io.observe(el)}
 function draw(force){
-  const ae=document.activeElement;if(!force&&ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&$("app").contains(ae))return;
-  const secs=[["accueil",homeTab],["tarifs",tarifsTab],["infos",infosTab],["acompte",acompteTab],["avis",avisTab],["reserver",bookTab],["compte",meTab]];
+  const ae=document.activeElement;if(!force&&ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&$("app").contains(ae))return;
+  const secs=[["accueil",homeTab],["savoir",savoirTab],["reserver",bookTab],["compte",meTab],["avis",avisTab]];
   if(isAdmin||location.hash==="#pro")secs.push(["pro",proTab]);
   const y=scrollY;
   $("nav").innerHTML=NAV.map(n=>`<a href="#${H[n[0]]}" class="${active===H[n[0]]?"on":""}">${n[1]}</a>`).join("");
   $("app").innerHTML=secs.map(x=>`<section id="${x[0]}">${x[1]()}</section>`).join("");
   scrollTo({top:y,behavior:"instant"});
+  watchTarifs();
   const T=$("toast");T.textContent=notice;T.style.display=notice?"block":"none";clearTimeout(window._t);if(notice)window._t=setTimeout(()=>{notice="";T.style.display="none"},6000)}
 function spy(){let cur="accueil";document.querySelectorAll("#app section").forEach(x=>{if(x.getBoundingClientRect().top<110)cur=x.id});if(cur!==active){active=cur;document.querySelectorAll("#nav a").forEach(a=>a.className=a.getAttribute("href")==="#"+cur?"on":"")}}
 addEventListener("scroll",spy,{passive:true});
@@ -186,7 +223,7 @@ $("app").addEventListener("click",async ev=>{
   else if(a==="google"){await signInWithPopup(auth,new GoogleAuthProvider())}
   else if(a==="reset"){const e=$("em").value.trim();if(!e)notice="Entrez votre e-mail puis touchez « Mot de passe oublié ».";else{await sendPasswordResetEmail(auth,e);notice="E-mail de réinitialisation envoyé."}}
   else if(a==="logout"){await signOut(auth)}
-  else if(a==="saveprof"){const nom=$("pn").value.trim(),tel=$("pt").value.trim();if(!nom||!tel)notice="Renseignez votre nom et votre téléphone.";else{PROF={nom,tel};await set(ref(db,"profiles/"+user.uid),PROF);notice="Compte enregistré ✓"}}
+  else if(a==="saveprof"){const nom=$("pn").value.trim(),tel=$("pt").value.trim();if(!nom||!tel)notice="Renseignez votre nom et votre téléphone.";else{PROF={nom,tel};await set(ref(db,"profiles/"+user.uid),PROF);notice="Compte enregistré ✓"+(sel.date&&sel.time?" Retournez dans « Réserver » pour envoyer votre demande.":"")}}
   else if(a==="cat"){sel.ci=+v;sel.sz=undefined;sel.date=null;sel.time=null}
   else if(a==="size"){sel.sz=+v;sel.date=null;sel.time=null}
   else if(a==="mo"){sel.mo=(sel.mo||0)+ +v}
@@ -194,6 +231,7 @@ $("app").addEventListener("click",async ev=>{
   else if(a==="time"){sel.time=v}
   else if(a==="book"){await book()}
   else if(a==="mycancel"){const k="c"+id;if(sel.cf!==k)sel.cf=k;else{sel.cf=null;await cancel(user.uid,id,MY[id]);notice="Rendez-vous annulé ✓"}}
+  else if(a==="tg"){sel.op=sel.op||{};sel.op[v]=!sel.op[v]}
   else if(a==="star"){const t=$("rt");if(t)sel.rt=t.value;sel.st=+v}
   else if(a==="sendrev"){const st=sel.st||(REV[user.uid]||{}).stars||0,t=$("rt").value.trim();if(!st||!t){sel.rt=t;notice="Choisissez une note et écrivez un petit mot."}else if(!PROF.nom)notice="Ajoutez votre nom dans « Mon espace » d’abord.";else{await set(ref(db,"reviews/"+user.uid),{name:PROF.nom.split(" ")[0],stars:st,text:t,ts:Date.now()});sel.st=null;sel.rt=null;notice="Merci pour votre avis ✓"}}
   else if(a==="delrev"){await remove(ref(db,"reviews/"+u))}
@@ -203,6 +241,13 @@ $("app").addEventListener("click",async ev=>{
     else if(a==="refuse"){const k="r"+id;if(sel.cf!==k)sel.cf=k;else{sel.cf=null;await cancel(u,id,(ALL[u]||{})[id],"refusé");notice="Demande refusée, le créneau est libéré."}}
     else if(a==="acancel"){const k="a"+id;if(sel.cf!==k)sel.cf=k;else{sel.cf=null;await cancel(u,id,(ALL[u]||{})[id]);notice="Rendez-vous annulé ✓"}}
     else if(a==="release"){if(!ADDR)notice="Renseignez d’abord votre adresse plus bas.";else{await set(ref(db,"released/"+v),{address:ADDR});notice="Adresse libérée pour le "+fmt(v)+" ✓"}}
+    else if(a==="addrdv"){const nom=$("rn").value.trim(),tel=$("rt2").value.trim(),d=$("rd").value,t=$("rh").value,p=$("rs").value.split(",").map(Number),C=CATS[p[0]],sv=C&&C[3][p[1]];
+      if(!nom||!d||!t||!sv){notice="Renseignez le nom, la prestation, la date et l’heure.";throw 0}
+      const bl=blocks(t,sv[2]),bz=BUSY[d]||{};if(bl.some(k=>bz[k])){notice="Ce créneau est déjà pris.";throw 0}
+      const nid=push(ref(db,"bookings/"+user.uid)).key,up={};
+      up["bookings/"+user.uid+"/"+nid]={nom,tel:tel||"-",email:"-",type:C[1],svc:sv[0],dur:sv[2],date:d,time:t,total:sv[1],acompte:sv[1]/2,status:"confirmé",paid:false,ts:Date.now()};
+      bl.forEach(k=>up["busy/"+d+"/"+k]=user.uid);
+      await update(ref(db),up);notice="Rendez-vous ajouté ✓"}
     else if(a==="savehours"){const o={};for(let g=0;g<7;g++){const x=$("hr"+g).value.trim();if(x&&!/^\d{1,2}:\d{2}-\d{1,2}:\d{2}$/.test(x)){notice="Format attendu : 14:00-19:00 (vide si fermé).";throw 0}o[g]=x}await set(ref(db,"settings/hours"),o);notice="Horaires enregistrés ✓"}
     else if(a==="close"){const d=$("cd").value;if(d){await set(ref(db,"settings/closed/"+d),true);notice="Jour fermé ✓"}}
     else if(a==="unclose"){await remove(ref(db,"settings/closed/"+v))}
@@ -215,7 +260,7 @@ async function book(){const C=CATS[sel.ci||0],sv=C[3][sel.sz];if(!user||!sv||!se
   const tot=sv[1],id=push(ref(db,"bookings/"+user.uid)).key,up={};
   up["bookings/"+user.uid+"/"+id]={nom:PROF.nom,tel:PROF.tel,email:user.email||"",type:C[1],svc:sv[0],dur:sv[2],date:sel.date,time:sel.time,total:tot,acompte:tot/2,status:"en attente",paid:false,ts:Date.now()};
   blocks(sel.time,sv[2]).forEach(k=>up["busy/"+sel.date+"/"+k]=user.uid);
-  try{await update(ref(db),up);sel={};location.hash="#compte";notice="Demande envoyée ✓ Je reviens vers vous pour la valider."}
+  try{await update(ref(db),up);sel={};location.hash="#compte";notice="Demande envoyée ✓ Je reviens vers vous très vite pour la valider."}
   catch(e){notice="Ce créneau vient d’être pris, choisissez-en un autre.";sel.time=null}}
 async function cancel(u,id,b,st){const up={};up["bookings/"+u+"/"+id+"/status"]=st||"annulé";blocks(b.time,b.dur||30).forEach(k=>up["busy/"+b.date+"/"+k]=null);await update(ref(db),up)}
 
