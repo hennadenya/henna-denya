@@ -148,8 +148,9 @@ function avisTab(){const mine=REV[user&&user.uid]||null,cur=sel.st||(mine&&mine.
 
 const strip=h=>h.replace(/^<h2>.*?<\/h2>/,"");
 const ITEMS=[
- [" ","Lieu",()=>`<p>Je vous reçois à Nanterre. Je vous envoie l’adresse exacte la veille de votre rendez-vous, dans « Mon espace ».</p>`],
+ [" ","Lieu",()=>`<p>Je suis situé à Nanterre. Je vous envoie l’adresse exacte la veille de votre rendez-vous, dans « Mon espace ».</p>`],
  ["femmes","Une prestation beauté entre femmes.",()=>`<p>Les rendez vous sont réservées aux femmes : Donc les hommes ne sont pas acceptés.</p>`],
+ ["Acompagnatrice ","Pour que vous puisser vous détendre dans les meilleures conditions . Les acompagnatrices non sont pas aceptées , sauf si vos Rendez vous soient l:'une a la suite de l'autre. .",()=><p></p>`],
  ["tarifs","Tarifs",()=>strip(tarifsTab())],
  ["acompte","Acompte",()=>strip(acompteTab())]
 ];
