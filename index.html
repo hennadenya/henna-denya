@@ -1,140 +1,30 @@
-<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Henna_denya – Henné à Nanterre</title>
-<style>
-:root{--bg:#f3efe7;--ink:#111;--mut:#6b6458}
-@media(prefers-color-scheme:dark){:root{--bg:#111;--ink:#f3efe7;--mut:#b5ad9f}}
-body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 Georgia,serif}
-header{text-align:center;padding:22px 12px 8px;letter-spacing:.5em}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;padding:12px}
-nav a,.btn{color:var(--ink);text-decoration:none;font:.72rem Helvetica,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase}
-nav a.on{border-bottom:1px solid var(--ink)}
-main{max-width:540px;margin:0 auto;padding:0 16px 40px}
-section{display:none}section.on{display:block}
-h1{font:italic 300 clamp(3rem,15vw,5.5rem)/1 Georgia,serif;text-align:center;margin:60px 0 10px}
-h2{font:italic 400 1.5rem Georgia,serif;margin:28px 0 8px}
-.c{text-align:center}.m{color:var(--mut)}
-.btn{display:inline-block;background:var(--ink);color:var(--bg);padding:12px 20px;margin:14px 0;border:0;cursor:pointer}
-.row{display:flex;justify-content:space-between;padding:6px 0}
-.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:20px}
-.gal figure{flex:0 0 66%;margin:0;scroll-snap-align:start;text-align:center}
-.gal img{width:100%;aspect-ratio:1;object-fit:cover}
-label{display:block;margin-top:14px;font:.7rem Helvetica,Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:var(--mut)}
-input,select,textarea{width:100%;box-sizing:border-box;padding:10px 0;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--ink);font:inherit;border-radius:0}
-.ok{border:1px solid var(--ink);padding:14px;margin-top:16px}
-footer{text-align:center;padding:20px;font-size:.85rem}
-a{color:inherit}
-</style></head>
-<body>
-<script>
-/* ===== MES RÉGLAGES : modifiez seulement les textes entre guillemets ===== */
-var CLE="1072cb25-c0dd-40c4-a82e-0c25e2cbe1a3";
-var PLANNING={
- semaine:[
-  ["Lundi","Fermé"],
-  ["Mardi","Fermé"],
-  ["Mercredi","14h – 19h"],
-  ["Jeudi","Fermé"],
-  ["Vendredi","15h – 21h"],
-  ["Samedi","9h – 21h"],
-  ["Dimanche","9h – 21h"]
- ],
- vacances:"Vacances scolaires (zone C) : tous les jours, 9h – 21h.",
- /* Pour ajouter une info (jour complet, absence...), par exemple :
-    annonces:["Samedi 12 décembre : complet","Absente du 20 au 24 janvier"] */
- annonces:[]
-};
-/* ===== FIN DES RÉGLAGES ===== */
-</script>
-<header>HENNA_DENYA</header>
-<nav><a href="#accueil">Accueil</a><a href="#tarifs">Tarifs</a><a href="#infos">Infos</a><a href="#acompte">Acompte</a><a href="#reserver">Réserver</a></nav>
-<main>
-<section id="accueil" class="on">
-<h1>Henna_denya</h1>
-<p class="c m">Nanterre · femmes uniquement</p>
-<p class="c"><a class="btn" href="#reserver">Réserver</a></p>
-</section>
-<section id="tarifs">
-<h2>Henné naturel</h2>
-<p class="m">Pour une main · jagua : + 5 € par prestation</p>
-<div class="row"><span>Henné XS</span><span>5 € · 5 min</span></div>
-<div class="row"><span>Henné S</span><span>8 € · 10 min</span></div>
-<div class="row"><span>Henné M</span><span>13 € · 20 min</span></div>
-<div class="row"><span>Henné L</span><span>16 € · 30 min</span></div>
-<div class="row"><span>Henné XL</span><span>18 € · 40 min</span></div>
-<div class="gal">
-<figure><img src="xs.jpg" alt="XS" onerror="this.parentNode.remove()"><figcaption>XS</figcaption></figure>
-<figure><img src="s.jpg" alt="S" onerror="this.parentNode.remove()"><figcaption>S</figcaption></figure>
-<figure><img src="m.jpg" alt="M" onerror="this.parentNode.remove()"><figcaption>M</figcaption></figure>
-<figure><img src="l.jpg" alt="L" onerror="this.parentNode.remove()"><figcaption>L</figcaption></figure>
-<figure><img src="xl.jpg" alt="XL" onerror="this.parentNode.remove()"><figcaption>XL</figcaption></figure>
-</div>
-<p class="c"><a class="btn" href="#reserver">Réserver</a></p>
-</section>
-<section id="infos">
-<h2>Lieu</h2><p>Nanterre. L’adresse exacte vous est communiquée la veille de votre rendez-vous.</p>
-<h2>Horaires</h2><div class="plan"></div>
-<h2>Réservé aux femmes</h2><p>Aucun homme n’est accepté.</p>
-</section>
-<section id="acompte">
-<h2>Acompte obligatoire</h2>
-<p>Un acompte de 50 % du prix est obligatoire. Sans acompte, votre rendez-vous n’est pas confirmé.</p>
-<div class="row"><span>Henné XS</span><span>2,50 € · jagua 5,00 €</span></div>
-<div class="row"><span>Henné S</span><span>4,00 € · jagua 6,50 €</span></div>
-<div class="row"><span>Henné M</span><span>6,50 € · jagua 9,00 €</span></div>
-<div class="row"><span>Henné L</span><span>8,00 € · jagua 10,50 €</span></div>
-<div class="row"><span>Henné XL</span><span>9,00 € · jagua 11,50 €</span></div>
-<h2>Comment régler</h2>
-<p>Paiement par PayPal : <a href="https://www.paypal.me/hennadenya" target="_blank" rel="noopener">paypal.me/hennadenya</a></p>
-</section>
-<section id="reserver">
-<h2>Réserver</h2>
-<form id="rdv">
-<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
-<label>Prénom et nom</label><input name="nom" required>
-<label>Téléphone</label><input name="tel" type="tel" required>
-<label>Adresse e-mail</label><input name="email" type="email" required>
-<label>Type</label><select name="type"><option>Henné</option><option>Jagua (+ 5 €)</option></select>
-<label>Taille</label><select name="taille"><option value="XS">XS · 5 € · 5 min</option><option value="S">S · 8 € · 10 min</option><option value="M">M · 13 € · 20 min</option><option value="L">L · 16 € · 30 min</option><option value="XL">XL · 18 € · 40 min</option></select>
-<label>Date souhaitée</label><input name="date" type="date" required>
-<label>Heure souhaitée</label><input name="heure" type="time" required>
-<label>Message (facultatif)</label><textarea name="msg" rows="3"></textarea>
-<p class="m" id="rec"></p>
-<button class="btn" type="submit" id="go">Envoyer ma demande</button>
-</form>
-<div id="res"></div>
-<h2>Mes disponibilités</h2><div class="plan"></div>
-<p class="m">Acompte obligatoire : 50 % du prix. L’adresse à Nanterre vous est donnée la veille.</p>
-</section>
-</main>
-<footer>Suivez-moi : <a href="https://www.instagram.com/Henna_denya" target="_blank" rel="noopener">@Henna_denya</a></footer>
-<script>
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function plan(){var h="";
-PLANNING.semaine.forEach(function(j){h+='<div class="row"><span>'+esc(j[0])+'</span><span>'+esc(j[1])+'</span></div>'});
-if(PLANNING.vacances)h+='<p class="m">'+esc(PLANNING.vacances)+'</p>';
-if(PLANNING.annonces&&PLANNING.annonces.length){h+='<p><b>À savoir en ce moment</b></p>';PLANNING.annonces.forEach(function(a){h+='<p>'+esc(a)+'</p>'})}
-document.querySelectorAll(".plan").forEach(function(e){e.innerHTML=h})}
-function go(){var h=location.hash.slice(1)||"accueil",f=0;
-document.querySelectorAll("section").forEach(function(s){var on=s.id==h;s.className=on?"on":"";if(on)f=1});
-if(!f)document.getElementById("accueil").className="on";
-document.querySelectorAll("nav a").forEach(function(a){a.className=a.getAttribute("href")=="#"+h?"on":""})}
-var PRIX={XS:5,S:8,M:13,L:16,XL:18},F=document.getElementById("rdv");
-function eur(n){return n.toFixed(2).replace(".",",")+" €"}
-function tot(){var j=F.type.value.indexOf("Jagua")==0;return PRIX[F.taille.value]+(j?5:0)}
-function calc(){document.getElementById("rec").textContent="Prix : "+eur(tot())+" · acompte à régler : "+eur(tot()/2)}
-F.type.onchange=F.taille.onchange=calc;calc();
-F.date.min=new Date().toISOString().slice(0,10);
-F.onsubmit=function(e){e.preventDefault();var res=document.getElementById("res"),b=document.getElementById("go");
-if(CLE.indexOf("COLLEZ")==0){res.innerHTML='<p class="ok">La réservation en ligne sera bientôt disponible. Écrivez-moi sur Instagram @Henna_denya.</p>';return}
-b.disabled=true;b.textContent="Envoi…";
-var msg="Type : "+F.type.value+"\nTaille : "+F.taille.value+"\nDate souhaitée : "+F.date.value+" à "+F.heure.value+"\nPrix : "+eur(tot())+" · acompte : "+eur(tot()/2)+"\nTéléphone : "+F.tel.value+"\nMessage : "+F.msg.value;
-fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
-body:JSON.stringify({access_key:CLE,subject:"Demande de rendez-vous – "+F.nom.value,from_name:"Site Henna_denya",name:F.nom.value,email:F.email.value,message:msg,botcheck:F.botcheck.checked})})
-.then(function(r){return r.json()}).then(function(d){
-if(d.success){F.style.display="none";res.innerHTML='<div class="ok"><p><b>Demande envoyée.</b> Je reviens vers vous pour confirmer le créneau.</p><p>Pour confirmer votre rendez-vous, réglez l’acompte de <b>'+eur(tot()/2)+'</b> par PayPal : <a href="https://www.paypal.me/hennadenya" target="_blank" rel="noopener">paypal.me/hennadenya</a></p></div>'}
-else throw 0}).catch(function(){b.disabled=false;b.textContent="Envoyer ma demande";res.innerHTML='<p class="ok">Envoi impossible. Écrivez-moi sur Instagram @Henna_denya.</p>'})};
-plan();addEventListener("hashchange",go);go();
-</script>
-</body></html>
+{
+  "rules": {
+    "admins": {"$u": {".read": "auth != null && auth.uid === $u", ".write": false}},
+    "settings": {".read": true, ".write": "root.child('admins').child(auth.uid).exists()"},
+    "private": {".read": "root.child('admins').child(auth.uid).exists()", ".write": "root.child('admins').child(auth.uid).exists()"},
+    "released": {".read": true, ".write": "root.child('admins').child(auth.uid).exists()"},
+    "busy": {
+      ".read": true,
+      ".write": "root.child('admins').child(auth.uid).exists()",
+      "$d": {"$k": {".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))"}}
+    },
+    "bookings": {
+      ".read": "root.child('admins').child(auth.uid).exists()",
+      ".write": "root.child('admins').child(auth.uid).exists()",
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        "$id": {
+          ".write": "auth != null && auth.uid === $u && ((!data.exists() && newData.child('status').val() === 'en attente' && newData.child('paid').val() === false) || (data.exists() && newData.child('status').val() === 'annulé' && newData.child('paid').val() === data.child('paid').val()))",
+          ".validate": "newData.hasChildren(['nom','tel','email','date','time','svc','status'])"
+        }
+      }
+    },
+    "profiles": {"$u": {".read": "auth != null && auth.uid === $u", ".write": "auth != null && auth.uid === $u"}},
+    "reviews": {
+      ".read": true,
+      ".write": "root.child('admins').child(auth.uid).exists()",
+      "$u": {".write": "auth != null && auth.uid === $u", ".validate": "newData.hasChildren(['name','stars','text'])"}
+    }
+  }
+}
