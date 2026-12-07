@@ -95,6 +95,7 @@ h3{font:italic 400 1.35rem Georgia,serif;margin:0 0 2px}
 .te .btn{margin:0;padding:6px 0;text-align:center}
 .zl{margin:18px 0 2px}
 .zl input{width:auto;min-width:0;max-width:60%;font:italic 1.15rem Georgia,serif}
+.zn button:disabled{opacity:.4;cursor:not-allowed}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:540px;margin:auto;background:var(--bg);border:1px solid var(--ink);padding:14px;z-index:9}
 footer{text-align:center;padding:20px;font-size:.85rem}
 a{color:inherit}
@@ -194,7 +195,15 @@ function feeds(){const it=`<a href="https://www.tiktok.com/@${TT}" target="_blan
 function homeTab(){return `<h1 class="lg"><img src="${LOGO}" alt="Henna_denya" onerror="this.replaceWith(document.createTextNode('HENNA_DENYA'))"></h1><p class="c m">Nanterre · femmes uniquement</p><p class="c"><a class="btn" href="#reserver">Réserver</a></p>`+(isAdmin?`<p class="c"><a class="btn sec" href="#pro">Espace pro · ajouter un rendez-vous</a></p>`:"")+(notes().length?`<div class="ok">${notes().map(esc).join("<br>")}</div>`:"")+feeds()}
 const flat=c=>c[4]?c[4].flatMap(z=>z[1].map(m=>[(z[0]+" "+m[0]).trim(),m[1],m[2]])):c[3];
 const minP=z=>Math.min(...z[1].map(m=>m[1]));
-function selItem(){const C=CATS[sel.ci||0],k=sel.sz==null?0:sel.sz;if(C[4]){const z=C[4][sel.zi==null?0:sel.zi],m=z&&z[1][k];return m?[(z[0]+" "+m[0]).trim(),m[1],m[2]]:null}return C[3][k]||null}
+const cat=n=>CATS.find(c=>c[1]===n);
+const ZONES=()=>{const j=cat("Jagua");return j&&j[4]?j[4].map(z=>z[0]):[]};
+function typesFor(zn){const t=[],h=cat("Henné"),j=cat("Jagua"),e=cat("Écriture");
+  if(h&&zn==="Main")t.push(["Henné",h[0],h[1],h[3]]);
+  const jz=j&&j[4]&&j[4].find(z=>z[0]===zn);if(jz)t.push(["Jagua",j[0],j[1],jz[1]]);
+  const ec=e?e[3].filter(m=>m[0]===zn||m[0].startsWith(zn+" ")).map(m=>[m[0].slice(zn.length).trim(),m[1],m[2]]):[];
+  if(ec.length)t.push(["Écriture",e[0],e[1],ec]);
+  return t}
+function cur(){const zn=sel.zn;if(!zn)return null;const ty=typesFor(zn).find(t=>t[0]===sel.ty);if(!ty)return null;const m=ty[3][sel.sz];if(!m)return null;const mn=zn==="Main"?(sel.mn||1):1;return{key:ty[0],type:ty[2],label:(zn+" "+m[0]).trim()+(mn>1?" ("+mn+" mains)":""),price:m[1]*mn,dur:m[2]*mn}}
 const rowsOf=c=>c[4]?c[4].map(z=>[z[0],z[1].length>1?z[1].map(m=>m[0]+" "+m[1]+" €").join(" · "):"","",(z[1].length>1?"dès ":"")+minP(z)+" €"]):c[3].map(m=>[c[1]+" "+m[0],"",m[2]+" min",m[1]+" €"]);
 const accRows=c=>c[4]?c[4].map(z=>[z[0],(z[1].length>1?"dès ":"")+eur(minP(z)/2)]):c[3].map(m=>[c[1]+" "+m[0],eur(m[1]/2)]);
 const gal=()=>`<div class="gal">`+CATS[0][3].map(s=>`<figure><img src="${s[0].toLowerCase()}.jpg" alt="${s[0]}" onerror="this.parentNode.remove()"><figcaption>${s[0]}</figcaption></figure>`).join("")+`</div>`;
@@ -230,15 +239,20 @@ function bookForm(){
   if(sel.hv)return `<h2>Bloquer mon créneau</h2><label>Adresse e-mail</label><input id="be" type="email" autocomplete="email"><label>Mot de passe</label><input id="bp" type="password" autocomplete="current-password"><p style="margin:6px 0 0"><button type="button" class="lnk" data-a="eye" data-v="bp">Afficher le mot de passe</button></p><p><button class="btn" data-a="booklogin">Me connecter et bloquer</button></p><p><button class="lnk" data-a="hv" data-v="0">Je n’ai pas encore de compte</button></p>`;
   return `<h2>Bloquer mon créneau</h2><p class="m">Pour bloquer ce créneau, remplissez vos informations. Votre compte client est créé automatiquement : vous retrouverez vos rendez-vous dans « Mon espace ».</p><label>Prénom et nom</label><input id="bn" autocomplete="name"><label>Téléphone</label><input id="bt" type="tel" autocomplete="tel"><label>Adresse e-mail</label><input id="be" type="email" autocomplete="email"><label>Mot de passe (6 caractères minimum)</label><input id="bp" type="password" autocomplete="new-password"><p style="margin:6px 0 0"><button type="button" class="lnk" data-a="eye" data-v="bp">Afficher le mot de passe</button></p><p><button class="btn" data-a="bookcreate">Bloquer mon créneau</button></p><p><button class="lnk" data-a="hv" data-v="1">J’ai déjà un compte</button></p>`}
 function bookTab(){
-  const ci=sel.ci||0,szi=sel.sz==null?0:sel.sz,zi=sel.zi==null?0:sel.zi,C=CATS[ci],sv=selItem(),dur=sv?sv[2]:30,mods=C[4]?C[4][zi][1]:C[3];let h=`<h2 class="q">Quelle prestation ?</h2><div class="zn">`+CATS.map((c,i)=>`<button class="${ci===i?"on":""}" data-a="cat" data-v="${i}">${c[0]}</button>`).join("")+`</div>`+(C[4]?`<label>Quelle zone ?</label><div class="zn">`+C[4].map((z,i)=>`<button class="${zi===i?"on":""}" data-a="zone" data-v="${i}">${z[0]}</button>`).join("")+`</div>`:"")+`<label>Taille / modèle</label><div class="zn">`+mods.map((s,i)=>`<button class="${szi===i?"on":""}" data-a="size" data-v="${i}">${s[0]||"Tous les modèles"}<small>${s[1]} € · ${s[2]} min</small></button>`).join("")+`</div>`;
-  if(sv){const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+(sel.mo||0));const y=base.getFullYear(),m=base.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),mo=sel.mo||0,today=ymd(new Date());
+  const zones=ZONES(),zn=sel.zn,tys=zn?typesFor(zn):[],ty=tys.find(t=>t[0]===sel.ty),mods=ty?ty[3]:[],mn=zn==="Main"?(sel.mn||1):1,it=cur(),dur=it?it.dur:30;
+  let h=`<h2 class="q">Quelle zone ?</h2><div class="zn">`+zones.map(z=>`<button class="${zn===z?"on":""}" data-a="zn" data-v="${esc(z)}">${esc(z)}</button>`).join("")+`</div>`;
+  if(zn)h+=`<label>Henné ou jagua ?</label><div class="zn">`+tys.map(t=>{const out=!!(S.rupture&&S.rupture[t[0]]);return `<button class="${sel.ty===t[0]?"on":""}" ${out?"disabled":""} data-a="ty" data-v="${t[0]}">${t[1]}<small>${out?"Rupture de stock":"Disponible"}</small></button>`}).join("")+`</div>`;
+  if(ty){
+    if(zn==="Main")h+=`<label>Combien de mains ?</label><div class="zn">`+[1,2].map(n=>`<button class="${mn===n?"on":""}" data-a="mn" data-v="${n}">${n} main${n>1?"s":""}</button>`).join("")+`</div>`;
+    h+=`<label>Taille / modèle</label><div class="zn">`+mods.map((s,i)=>`<button class="${sel.sz===i?"on":""}" data-a="size" data-v="${i}">${esc(s[0]||"Standard")}<small>${s[1]*mn} € · ${s[2]*mn} min</small></button>`).join("")+`</div>`}
+  if(it){const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+(sel.mo||0));const y=base.getFullYear(),m=base.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),mo=sel.mo||0,today=ymd(new Date());
     h+=`<label>Date</label><div class="calh"><button class="btn sm sec" data-a="mo" data-v="-1" ${mo<=0?"disabled":""}>‹</button><b>${esc(base.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}</b><button class="btn sm sec" data-a="mo" data-v="1" ${mo>=3?"disabled":""}>›</button></div><div class="cal">`+["L","M","M","J","V","S","D"].map(x=>`<i>${x}</i>`).join("");
     for(let i=0;i<first;i++)h+="<span></span>";
     for(let d=1;d<=n;d++){const k=y+"-"+pad(m+1)+"-"+pad(d),ok=k>=today&&free(k,dur).length>0;h+=ok?`<button class="d f ${sel.date===k?"on":""}" data-a="day" data-v="${k}">${d}</button>`:`<span class="d">${d}</span>`}
     h+=`</div>`;
     if(sel.date)h+=`<label>Heure — ${esc(fmt(sel.date))}</label>`+free(sel.date,dur).map(t=>`<button class="chip ${sel.time===t?"on":""}" data-a="time" data-v="${t}">${t}</button>`).join("");
   }
-  const ready=!!(sv&&sel.date&&sel.time),tot=sv?sv[1]:0;
+  const ready=!!(it&&sel.date&&sel.time),tot=it?it.price:0;
   if(ready)h+=`<div id="bkform"><p class="m" style="margin-top:22px">Un acompte de 50 % est demandé. Une fois votre demande acceptée, vous le réglez par PayPal. Je vous envoie l’adresse la veille.</p>`+bookForm()+`</div>`;
   h+=`<div class="sum"><div class="k"><div>Total<b>${eur(tot)}</b></div><div>Acompte<b>${eur(tot/2)}</b></div></div>${ready?`<button class="go" data-a="goto" data-v="bkform">Continuer →</button>`:`<span class="go off">Continuer →</span>`}</div>`;
   return h}
@@ -261,12 +275,13 @@ function proTab(){
   if(!isAdmin)return `<h2>Espace pro</h2><p>Accès réservé à la propriétaire.</p><p class="m">Compte connecté : ${esc(user.email||"")}<br>Identifiant : ${esc(user.uid)}</p><button class="btn sec" data-a="logout">Se déconnecter</button>`;
   const all=[];Object.entries(ALL).forEach(([u,o])=>Object.entries(o||{}).forEach(([id,b])=>all.push({...b,u,id})));all.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const today=ymd(new Date()),tom=ymd(new Date(Date.now()+864e5)),due=all.some(b=>b.date===tom&&!dead(b.status)&&!REL[b.date]),pend=all.filter(b=>b.status==="en attente").length;
-  let h=`<h2>Espace pro</h2><p>`+[["p-add","Ajouter"],["p-dem","Demandes"],["p-hor","Horaires"],["p-tar","Tarifs"],["p-ann","Annonces"]].map(x=>`<button class="btn sm sec" data-a="goto" data-v="${x[0]}">${x[1]}</button>`).join("")+`<button class="btn sm sec" data-a="logout">Déconnexion</button></p>`;
+  let h=`<h2>Espace pro</h2><p>`+[["p-add","Ajouter"],["p-dem","Demandes"],["p-hor","Horaires"],["p-stk","Stock"],["p-tar","Tarifs"],["p-ann","Annonces"]].map(x=>`<button class="btn sm sec" data-a="goto" data-v="${x[0]}">${x[1]}</button>`).join("")+`<button class="btn sm sec" data-a="logout">Déconnexion</button></p>`;
   if(pend)h+=`<div class="ok"><b>${pend} demande${pend>1?"s":""} à valider</b><br>C’est vous qui décidez : acceptez ou refusez ci-dessous.</div>`;
   if(due)h+=`<div class="ok"><b>Adresse à envoyer</b><br>Des rendez-vous ont lieu demain.<br><button class="btn" data-a="release" data-v="${tom}">Libérer l’adresse pour demain</button></div>`;
   h+=`<h2 id="p-add">Ajouter un rendez-vous</h2><label>Nom de la cliente</label><input id="rn"><label>Téléphone</label><input id="rt2" type="tel"><label>Prestation</label><select id="rs">`+CATS.map((c,i)=>flat(c).map((s,j)=>`<option value="${i},${j}">${esc(s[0].startsWith(c[1])?"":c[1]+" ")}${esc(s[0])} · ${s[1]} € · ${s[2]} min</option>`).join("")).join("")+`</select><label>Date</label><input id="rd" type="date" min="${today}"><label>Heure</label><input id="rh" type="time" step="1800"><p><button class="btn" data-a="addrdv">Ajouter le rendez-vous</button></p>`;
   all.sort((a,b)=>(a.status==="en attente"?0:1)-(b.status==="en attente"?0:1)||(a.date+a.time).localeCompare(b.date+b.time));
   h+=`<h2 id="p-dem">Demandes</h2>`+(all.length?all.map(b=>`<div class="bk"><b>${esc(fmt(b.date))} à ${esc(b.time)}</b> · ${esc(b.type)} ${esc(b.svc)} <span class="tag">${esc(b.status)}</span>${b.paid?` <span class="tag">acompte reçu</span>`:""}<br><span class="m">${esc(b.nom)} · ${esc(b.tel)} · ${esc(b.email)}<br>Total ${eur(b.total)} · acompte ${eur(b.acompte)}</span><div>${b.status==="en attente"?`<button class="btn sm" data-a="accept" data-u="${b.u}" data-id="${b.id}">Accepter</button><button class="btn sm sec" data-a="refuse" data-u="${b.u}" data-id="${b.id}">${sel.cf==="r"+b.id?"Confirmer le refus":"Refuser"}</button>`:""}${b.status==="accepté"?`<button class="btn sm" data-a="paid" data-u="${b.u}" data-id="${b.id}">Acompte reçu</button>`:""}${!dead(b.status)&&!REL[b.date]?`<button class="btn sm sec" data-a="release" data-v="${b.date}">Libérer l’adresse</button>`:""}${!dead(b.status)?`<button class="btn sm sec" data-a="acancel" data-u="${b.u}" data-id="${b.id}">${sel.cf==="a"+b.id?"Confirmer l’annulation":"Annuler"}</button>`:""}</div></div>`).join(""):`<p class="m">Aucune demande.</p>`);
+  h+=`<h2 id="p-stk">Stock</h2><p class="m">Plus de henné ou de jagua ? Marquez-le en rupture : les clientes ne pourront plus le choisir.</p>`+[["Henné","Henné naturel"],["Jagua","Tatouage au jagua"],["Écriture","Écriture au jagua"]].map(t=>{const o=!!(S.rupture&&S.rupture[t[0]]);return `<div class="row"><span>${t[1]} : <b>${o?"rupture de stock":"disponible"}</b></span><button class="btn sm ${o?"":"sec"}" data-a="stock" data-v="${t[0]}">${o?"Remettre en stock":"Marquer en rupture"}</button></div>`}).join("");
   h+=`<h2 id="p-hor">Mes horaires</h2><p class="m">Format 14:00-19:00, vide si fermé.</p>`+[1,2,3,4,5,6,0].map(g=>`<label>${DAYS[g]}</label><input id="hr${g}" value="${esc(S.hours&&S.hours[g]!==undefined?S.hours[g]:DEFH[g])}">`).join("")+`<p><button class="btn" data-a="savehours">Enregistrer les horaires</button></p>`;
   h+=tarifEditor();
   h+=`<h2>Jours fermés</h2><label>Date</label><input id="cd" type="date" min="${today}"><p><button class="btn" data-a="close">Fermer ce jour</button></p>`+Object.keys(S.closed||{}).sort().filter(d=>d>=today).map(d=>`<div class="row"><span>${esc(fmt(d))}</span><button class="btn sm sec" data-a="unclose" data-v="${d}">Rouvrir</button></div>`).join("");
@@ -312,8 +327,9 @@ $("app").addEventListener("click",async ev=>{
   else if(a==="reset"){const e=$("em").value.trim();if(!e)notice="Entrez votre e-mail puis touchez « Mot de passe oublié ».";else{await sendPasswordResetEmail(auth,e);notice="E-mail de réinitialisation envoyé."}}
   else if(a==="logout"){await signOut(auth)}
   else if(a==="saveprof"){const nom=$("pn").value.trim(),tel=$("pt").value.trim();if(!nom||!tel)notice="Renseignez votre nom et votre téléphone.";else{PROF={nom,tel};await set(ref(db,"profiles/"+user.uid),PROF);notice="Compte enregistré ✓"+(sel.date&&sel.time?" Retournez dans « Réserver » pour envoyer votre demande.":"")}}
-  else if(a==="cat"){sel.ci=+v;sel.sz=undefined;sel.zi=undefined;sel.date=null;sel.time=null}
-  else if(a==="zone"){sel.zi=+v;sel.sz=undefined;sel.date=null;sel.time=null}
+  else if(a==="zn"){sel.zn=v;sel.ty=undefined;sel.sz=undefined;sel.mn=1;sel.date=null;sel.time=null}
+  else if(a==="ty"){sel.ty=v;sel.sz=undefined;sel.date=null;sel.time=null}
+  else if(a==="mn"){sel.mn=+v;sel.date=null;sel.time=null}
   else if(a==="size"){sel.sz=+v;sel.date=null;sel.time=null}
   else if(a==="mo"){sel.mo=(sel.mo||0)+ +v}
   else if(a==="day"){sel.date=v;sel.time=null}
@@ -341,6 +357,7 @@ $("app").addEventListener("click",async ev=>{
     else if(a==="refuse"){const k="r"+id;if(sel.cf!==k)sel.cf=k;else{sel.cf=null;await cancel(u,id,(ALL[u]||{})[id],"refusé");notice="Demande refusée, le créneau est libéré."}}
     else if(a==="acancel"){const k="a"+id;if(sel.cf!==k)sel.cf=k;else{sel.cf=null;await cancel(u,id,(ALL[u]||{})[id]);notice="Rendez-vous annulé ✓"}}
     else if(a==="release"){if(!ADDR)notice="Renseignez d’abord votre adresse plus bas.";else{await set(ref(db,"released/"+v),{address:ADDR});notice="Adresse libérée pour le "+fmt(v)+" ✓"}}
+    else if(a==="stock"){const o=!!(S.rupture&&S.rupture[v]);await set(ref(db,"settings/rupture/"+v),o?null:true);notice=o?"Remis en stock ✓":"Marqué en rupture de stock ✓"}
     else if(a==="addrdv"){const nom=$("rn").value.trim(),tel=$("rt2").value.trim(),d=$("rd").value,t=$("rh").value,p=$("rs").value.split(",").map(Number),C=CATS[p[0]],sv=C&&flat(C)[p[1]];
       if(!nom||!d||!t||!sv){notice="Renseignez le nom, la prestation, la date et l’heure.";throw 0}
       const bl=blocks(t,sv[2]),bz=BUSY[d]||{};if(bl.some(k=>bz[k])){notice="Ce créneau est déjà pris.";throw 0}
@@ -366,10 +383,11 @@ $("app").addEventListener("click",async ev=>{
   }}catch(e){if(e)notice=errMsg(e)}
   draw(true)});
 
-async function book(uu,pp,created){uu=uu||user;pp=pp||PROF;const C=CATS[sel.ci||0],sv=selItem();if(!uu||!sv||!sel.date||!sel.time)return;
-  const tot=sv[1],id=push(ref(db,"bookings/"+uu.uid)).key,up={};
-  up["bookings/"+uu.uid+"/"+id]={nom:pp.nom,tel:pp.tel,email:uu.email||"",type:C[1],svc:sv[0],dur:sv[2],date:sel.date,time:sel.time,total:tot,acompte:tot/2,status:"en attente",paid:false,ts:Date.now()};
-  blocks(sel.time,sv[2]).forEach(k=>up["busy/"+sel.date+"/"+k]=uu.uid);
+async function book(uu,pp,created){uu=uu||user;pp=pp||PROF;const it=cur();if(!uu||!it||!sel.date||!sel.time)return;
+  if(S.rupture&&S.rupture[it.key]){notice="Désolée, ce produit est en rupture de stock pour le moment.";return}
+  const tot=it.price,id=push(ref(db,"bookings/"+uu.uid)).key,up={};
+  up["bookings/"+uu.uid+"/"+id]={nom:pp.nom,tel:pp.tel,email:uu.email||"",type:it.type,svc:it.label,dur:it.dur,date:sel.date,time:sel.time,total:tot,acompte:tot/2,status:"en attente",paid:false,ts:Date.now()};
+  blocks(sel.time,it.dur).forEach(k=>up["busy/"+sel.date+"/"+k]=uu.uid);
   try{await update(ref(db),up);sel={};pendProf=null;location.hash="#compte";notice="Demande envoyée ✓ "+(created?"Votre compte client est créé. ":"")+"Je reviens vers vous très vite pour la valider."}
   catch(e){notice="Ce créneau vient d’être pris, choisissez-en un autre."+(created?" Votre compte a bien été créé.":"");sel.time=null}}
 async function cancel(u,id,b,st){const up={};up["bookings/"+u+"/"+id+"/status"]=st||"annulé";blocks(b.time,b.dur||30).forEach(k=>up["busy/"+b.date+"/"+k]=null);await update(ref(db),up)}
