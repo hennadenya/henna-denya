@@ -201,7 +201,7 @@ const DAYS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
 const H={home:"accueil",savoir:"savoir",book:"reserver",me:"compte",pro:"pro"};
 const NAV=[["home","Accueil"],["savoir","À savoir"],["book","Réserver"],["me","Mon espace"]];
 
-let PROFS={},PERR=false,ALLready=false,lastPend=null,PROMOS=[],PD=null,DEP=[],lastP;
+let PROFS={},PERR=false,ALLready=false,lastPend=null,PROMOS=[],PD=null,DEP=[],FOR=[],lastP;
 let user=null,isAdmin=false,PROF={},S={},BUSY={},REL={},REV={},MY={},ALL={},ADDR="",sel={},notice="",subs=[];
 let active="accueil",seen=false,io=null,CACHE={},pendProf=null;
 
@@ -297,15 +297,23 @@ function promoEditor(){
   h+=PD.map((p,i)=>`<div class="te2"><div class="fl"><small>Code</small><input data-p="${i}|code" value="${esc(p.code)}" placeholder="BIENVENUE" autocapitalize="characters"></div><div class="fl"><small>Valeur</small><input data-p="${i}|value" type="number" min="0" step="0.5" value="${esc(p.value)}"></div><div class="fl"><small>Type</small><select data-p="${i}|type"><option value="pct"${p.type!=="eur"?" selected":""}>%</option><option value="eur"${p.type==="eur"?" selected":""}>€</option></select></div><div class="fl"><small>Valable jusqu’au</small><input data-p="${i}|fin" type="date" value="${esc(p.fin||"")}"></div><div class="fl"><small>Actif</small><input data-p="${i}|actif" type="checkbox"${p.actif!==false?" checked":""}></div><button class="btn sm sec" data-a="prdel" data-v="${i}" aria-label="Supprimer ce code">×</button></div>`).join("");
   if(!PD.length)h+=`<p class="m">Aucun code pour l’instant.</p>`;
   return h+`<p><button class="btn sm" data-a="pradd">+ Nouveau code</button><button class="btn" data-a="prsave">Enregistrer les codes</button></p>`}
+const saveFor=async a=>{await set(ref(db,"private/formations"),JSON.stringify(a));FOR=a};
+function formationEditor(){
+  const row=(f,p)=>`<div class="row"><span>${esc(p.nom)} <span class="m">${p.tel?`· <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a>`:""}${p.paye?" · payé":""}</span></span><span><button class="btn sm sec" data-a="fpay" data-v="${esc(f.id)}|${esc(p.id)}">${p.paye?"Non payé":"Payé"}</button><button class="btn sm sec" data-a="fdelp" data-v="${esc(f.id)}|${esc(p.id)}" aria-label="Retirer">×</button></span></div>`;
+  let h=`<h2 id="p-for">Formation</h2><p class="m">Vos sessions de formation, avec le nombre de places (5 par défaut) et la liste des inscrites.</p>`;
+  h+=FOR.map(f=>{const ins=f.ins||[],pl=+f.places||5,left=Math.max(0,pl-ins.length);
+    return `<div class="bk"><b>${esc(f.titre)}</b> · ${esc(f.date?fmt(f.date):"date à définir")}${f.heure?" à "+esc(f.heure):""} · ${eur(f.prix||0)}<br><span class="tag">${left>0?left+" place"+(left>1?"s":"")+" restante"+(left>1?"s":""):"Complet"}</span> <span class="m">${ins.length} / ${pl} inscrites</span>`+ins.map(p=>row(f,p)).join("")+(left>0?`<div class="te2"><div class="fl"><small>Nom</small><input id="fn-${esc(f.id)}"></div><div class="fl"><small>Téléphone</small><input id="ft-${esc(f.id)}" type="tel"></div><button class="btn sm" data-a="faddp" data-v="${esc(f.id)}">+ Inscrire</button></div>`:"")+`<p><button class="btn sm sec" data-a="fdel" data-v="${esc(f.id)}">${sel.cf==="f"+f.id?"Confirmer la suppression":"Supprimer la session"}</button></p></div>`}).join("");
+  if(!FOR.length)h+=`<p class="m">Aucune session pour l’instant.</p>`;
+  return h+`<h3 style="margin-top:16px">Nouvelle session</h3><div class="te2"><div class="fl" style="flex:2 1 160px"><small>Titre</small><input id="nft" value="Formation henné"></div><div class="fl"><small>Date</small><input id="nfd" type="date"></div><div class="fl"><small>Heure</small><input id="nfh" type="time"></div><div class="fl"><small>Prix €</small><input id="nfp" type="number" min="0" step="1" inputmode="decimal"></div><div class="fl"><small>Places</small><input id="nfn" type="number" min="1" value="5"></div></div><p><button class="btn" data-a="fadd">+ Créer la session</button></p>`}
 function compta(all){
   const cm=sel.cm||0,bs=new Date();bs.setDate(1);bs.setMonth(bs.getMonth()+cm);const ym=bs.getFullYear()+"-"+pad(bs.getMonth()+1);
   const rec=b=>dead(b.status)?0:(b.solde?+b.total:(b.paid?+b.acompte:0)),rest=b=>dead(b.status)?0:(b.solde?0:(+b.total-(b.paid?+b.acompte:0)));
   const bm=all.filter(b=>String(b.date).startsWith(ym)&&!dead(b.status)),sum=(l,f)=>l.reduce((a,x)=>a+(+f(x)||0),0);
-  const enc=sum(bm,rec),att=sum(bm,rest),rem=sum(bm,b=>b.remise),dm=DEP.filter(d=>String(d.d).startsWith(ym)).sort((a,b)=>String(b.d).localeCompare(String(a.d))),dep=sum(dm,d=>d.m);
+  const enc0=sum(bm,rec),fr=FOR.filter(f=>String(f.date).startsWith(ym)).reduce((a,f)=>a+(f.ins||[]).filter(p=>p.paye).length*(+f.prix||0),0),enc=enc0+fr,att=sum(bm,rest),rem=sum(bm,b=>b.remise),dm=DEP.filter(d=>String(d.d).startsWith(ym)).sort((a,b)=>String(b.d).localeCompare(String(a.d))),dep=sum(dm,d=>d.m);
   const bt={};bm.forEach(b=>{const k=b.type||"Autre";bt[k]=(bt[k]||0)+rec(b)});
   let h=`<h2 id="p-cpt">Comptabilité</h2><div class="calh"><button class="btn sm sec" data-a="cmo" data-v="-1">‹</button><b>${esc(bs.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}</b><button class="btn sm sec" data-a="cmo" data-v="1">›</button></div>`;
   h+=`<div class="kp"><div><small>Encaissé</small><b>${eur(enc)}</b></div><div><small>Reste à encaisser</small><b>${eur(att)}</b></div><div><small>Dépenses</small><b>${eur(dep)}</b></div><div><small>Bénéfice</small><b>${eur(enc-dep)}</b></div></div>`;
-  h+=`<p class="m" style="font-size:.85rem">${bm.length} rendez-vous ce mois-ci${rem?` · ${eur(rem)} de remises (codes promo)`:""}. « Encaissé » = acomptes reçus + rendez-vous marqués « Payé en totalité ».</p>`;
+  h+=`<p class="m" style="font-size:.85rem">${bm.length} rendez-vous ce mois-ci${fr?` · dont ${eur(fr)} de formations`:""}${rem?` · ${eur(rem)} de remises (codes promo)`:""}. « Encaissé » = acomptes reçus + rendez-vous marqués « Payé en totalité ».</p>`;
   const k=Object.keys(bt);if(k.length)h+=k.map(x=>`<div class="row"><span>${esc(x)}</span><span>${eur(bt[x])}</span></div>`).join("");
   h+=`<h3 style="margin-top:18px">Dépenses</h3>`+(dm.length?dm.map(d=>`<div class="row"><span>${esc(d.l)} <span class="m">· ${esc(fmt(d.d))}</span></span><span>${eur(d.m)} <button class="btn sm sec" data-a="depdel" data-v="${esc(d.id)}" aria-label="Supprimer">×</button></span></div>`).join(""):`<p class="m">Aucune dépense ce mois-ci.</p>`);
   h+=`<div class="te2"><div class="fl"><small>Date</small><input id="ed" type="date" value="${ymd(new Date())}"></div><div class="fl" style="flex:2 1 140px"><small>Libellé (matériel, loyer…)</small><input id="el"></div><div class="fl"><small>Montant €</small><input id="em" type="number" min="0" step="0.5" inputmode="decimal"></div></div><p><button class="btn sm" data-a="depadd">+ Ajouter la dépense</button><button class="btn sm sec" data-a="csv">Exporter en CSV</button></p>`;
@@ -328,7 +336,7 @@ function proTab(){
   const all=[];Object.entries(ALL).forEach(([u,o])=>Object.entries(o||{}).forEach(([id,b])=>all.push({...b,u,id})));all.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const today=ymd(new Date()),tom=ymd(new Date(Date.now()+864e5)),due=all.some(b=>b.date===tom&&!dead(b.status)&&!REL[b.date]),pend=all.filter(b=>b.status==="en attente").length;
   const bkCard=b=>`<div class="bk"><b>${esc(fmt(b.date))} à ${esc(b.time)}</b> · ${esc(b.type)} ${esc(b.svc)} <span class="tag">${esc(b.status)}</span>${b.paid?` <span class="tag">acompte reçu</span>`:""}<br><span class="m">${esc(b.nom)} · ${esc(b.tel)} · ${esc(b.email)}<br>Total ${eur(b.total)} · acompte ${eur(b.acompte)}${b.promo?` · code ${esc(b.promo)} (−${eur(b.remise||0)})`:""}${b.solde?" · payé en totalité":""}</span><div>${b.status==="en attente"?`<button class="btn sm" data-a="accept" data-u="${b.u}" data-id="${b.id}">Accepter</button><button class="btn sm sec" data-a="refuse" data-u="${b.u}" data-id="${b.id}">${sel.cf==="r"+b.id?"Confirmer le refus":"Refuser"}</button>`:""}${(b.status==="confirmé"||b.status==="accepté")&&!b.solde?`<button class="btn sm sec" data-a="solde" data-u="${b.u}" data-id="${b.id}">Payé en totalité</button>`:""}${b.status==="accepté"?`<button class="btn sm" data-a="paid" data-u="${b.u}" data-id="${b.id}">Acompte reçu</button>`:""}${!dead(b.status)&&!REL[b.date]?`<button class="btn sm sec" data-a="release" data-v="${b.date}">Libérer l’adresse</button>`:""}${!dead(b.status)?`<button class="btn sm sec" data-a="acancel" data-u="${b.u}" data-id="${b.id}">${sel.cf==="a"+b.id?"Confirmer l’annulation":"Annuler"}</button>`:`<button class="btn sm sec" data-a="adel" data-u="${b.u}" data-id="${b.id}">${sel.cf==="x"+b.id?"Confirmer la suppression":"Supprimer"}</button>`}</div></div>`;
-  let h=`<h2>Espace pro</h2><p>`+[["p-dem","Calendrier"],["p-add","Ajouter"],["p-cli","Clientes"],["p-cpt","Compta"],["p-promo","Promos"],["p-hor","Horaires"],["p-tar","Tarifs"],["p-ann","Annonces"]].map(x=>`<button class="btn sm sec" data-a="goto" data-v="${x[0]}">${x[1]}</button>`).join("")+`<button class="btn sm sec" data-a="logout">Déconnexion</button></p>`;
+  let h=`<h2>Espace pro</h2><p>`+[["p-dem","Calendrier"],["p-add","Ajouter"],["p-cli","Clientes"],["p-cpt","Compta"],["p-for","Formation"],["p-promo","Promos"],["p-hor","Horaires"],["p-tar","Tarifs"],["p-ann","Annonces"]].map(x=>`<button class="btn sm sec" data-a="goto" data-v="${x[0]}">${x[1]}</button>`).join("")+`<button class="btn sm sec" data-a="logout">Déconnexion</button></p>`;
   if(due)h+=`<div class="ok"><b>Adresse à envoyer</b><br>Des rendez-vous ont lieu demain.<br><button class="btn" data-a="release" data-v="${tom}">Libérer l’adresse pour demain</button></div>`;
   const pl=all.filter(b=>b.status==="en attente").sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   if(pl.length)h+=`<h2>À valider (${pl.length})</h2><p class="m">C’est vous qui décidez : acceptez ou refusez.</p>`+pl.map(bkCard).join("");
@@ -348,6 +356,7 @@ function proTab(){
   const pfl=Object.entries(PROFS).map(([u,p])=>({u,...p})).filter(p=>p.u!==user.uid).sort((a,b)=>(b.cree||0)-(a.cree||0));
   h+=`<h2 id="p-cli">Clientes (${pfl.length})</h2>`+(PERR?`<div class="ok">Impossible de lire la liste des clientes : il faut autoriser la lecture des profils dans les règles Firebase.</div>`:"")+(pfl.length?pfl.map(p=>`<div class="bk"><b>${esc(p.nom||"(nom non renseigné)")}</b>${p.cree?` <span class="m">· inscrite le ${esc(new Date(p.cree).toLocaleDateString("fr-FR"))}</span>`:""}<br><span class="m">${p.tel?`<a href="tel:${esc(p.tel)}">${esc(p.tel)}</a>`:"téléphone non renseigné"} · ${esc(p.email||"e-mail pas encore enregistré")}<br>${Object.keys(ALL[p.u]||{}).length} rendez-vous</span><div><button class="btn sm sec" data-a="pcl" data-v="${esc(p.u)}">Prendre un rendez-vous</button></div></div>`).join(""):(PERR?"":`<p class="m">Aucune cliente pour l’instant.</p>`));
   h+=compta(all);
+  h+=formationEditor();
   h+=promoEditor();
   h+=`<h2 id="p-hor">Mes horaires</h2><p class="m">Format 14:00-19:00, vide si fermé.</p>`+[1,2,3,4,5,6,0].map(g=>`<label>${DAYS[g]}</label><input id="hr${g}" value="${esc(S.hours&&S.hours[g]!==undefined?S.hours[g]:DEFH[g])}">`).join("")+`<p><button class="btn" data-a="savehours">Enregistrer les horaires</button></p>`;
   h+=tarifEditor();
@@ -428,6 +437,12 @@ $("app").addEventListener("click",async ev=>{
     else if(a==="acancel"){const k="a"+id;if(sel.cf!==k)sel.cf=k;else{sel.cf=null;await cancel(u,id,(ALL[u]||{})[id]);notice="Rendez-vous annulé ✓"}}
     else if(a==="release"){if(!ADDR)notice="Renseignez d’abord votre adresse plus bas.";else{await set(ref(db,"released/"+v),{address:ADDR});notice="Adresse libérée pour le "+fmt(v)+" ✓"}}
     else if(a==="pcl"){const p=PROFS[v]||{};sel.cn=p.nom||"";sel.ct=p.tel||"";sel.ce=p.email||"";setTimeout(()=>{const t=$("p-add");if(t)t.scrollIntoView({behavior:"instant"})},0)}
+    else if(a==="fadd"){const titre=$("nft").value.trim()||"Formation",d=$("nfd").value,h=$("nfh").value,pr=parseFloat(String($("nfp").value).replace(",","."))||0,pl=parseInt($("nfn").value,10)||5;await saveFor(FOR.concat([{id:"f"+Date.now(),titre,date:d,heure:h,prix:pr,places:Math.max(1,pl),ins:[]}]));notice="Session créée ✓"}
+    else if(a==="faddp"){const f=FOR.find(x=>x.id===v);if(!f)throw 0;const nom=$("fn-"+v).value.trim(),tel=$("ft-"+v).value.trim();if(!nom){notice="Entrez le nom de l’inscrite.";throw 0}if((f.ins||[]).length>=(+f.places||5)){notice="Cette session est complète.";throw 0}
+      await saveFor(FOR.map(x=>x.id===v?{...x,ins:(x.ins||[]).concat([{id:"p"+Date.now(),nom,tel,paye:false}])}:x));notice=nom+" est inscrite ✓"}
+    else if(a==="fpay"){const q=v.split("|");await saveFor(FOR.map(x=>x.id===q[0]?{...x,ins:(x.ins||[]).map(p=>p.id===q[1]?{...p,paye:!p.paye}:p)}:x))}
+    else if(a==="fdelp"){const q=v.split("|");await saveFor(FOR.map(x=>x.id===q[0]?{...x,ins:(x.ins||[]).filter(p=>p.id!==q[1])}:x));notice="Inscrite retirée ✓"}
+    else if(a==="fdel"){const k="f"+v;if(sel.cf!==k)sel.cf=k;else{sel.cf=null;await saveFor(FOR.filter(x=>x.id!==v));notice="Session supprimée ✓"}}
     else if(a==="solde"){await update(ref(db,"bookings/"+u+"/"+id),{solde:true,paid:true,status:"terminé"});notice="Rendez-vous marqué payé en totalité ✓"}
     else if(a==="cmo"){sel.cm=(sel.cm||0)+ +v}
     else if(a==="depadd"){const d=$("ed").value,l=$("el").value.trim(),m=parseFloat(String($("em").value).replace(",","."));if(!d||!l||isNaN(m)||m<0){notice="Renseignez la date, le libellé et le montant.";throw 0}
@@ -492,13 +507,13 @@ async function cancel(u,id,b,st){const up={};up["bookings/"+u+"/"+id+"/status"]=
 const live=(path,fn)=>onValue(ref(db,path),s=>{fn(s.val());draw()},()=>{});
 live("settings",v=>{S=v||{};applyTarifs();applyPromos()});live("busy",v=>BUSY=v||{});live("released",v=>REL=v||{});live("reviews",v=>REV=v||{});
 onAuthStateChanged(auth,async u=>{
-  subs.forEach(f=>f());subs=[];user=u;isAdmin=false;DEP=[];PROFS={};PERR=false;ALLready=false;lastPend=null;PROF=pendProf||{};MY={};ALL={};ADDR="";
+  subs.forEach(f=>f());subs=[];user=u;isAdmin=false;DEP=[];FOR=[];PROFS={};PERR=false;ALLready=false;lastPend=null;PROF=pendProf||{};MY={};ALL={};ADDR="";
   if(u){
     try{isAdmin=(await get(ref(db,"admins/"+u.uid))).exists()}catch(e){}
     try{const p=await get(ref(db,"profiles/"+u.uid));PROF=p.val()||PROF}catch(e){}
     if(!PROF.email&&u.email){const cd=u.metadata&&u.metadata.creationTime?Date.parse(u.metadata.creationTime):Date.now(),add={email:u.email,cree:PROF.cree||cd||Date.now()};try{await update(ref(db,"profiles/"+u.uid),add);PROF={...PROF,...add}}catch(e){}}
     subs.push(onValue(ref(db,"bookings/"+u.uid),s=>{MY=s.val()||{};draw()},()=>{}));
-    if(isAdmin){subs.push(onValue(ref(db,"private/depenses"),s=>{try{DEP=s.val()?JSON.parse(s.val()):[]}catch(e){DEP=[]}draw()},()=>{}));subs.push(onValue(ref(db,"profiles"),s=>{PROFS=s.val()||{};PERR=false;draw()},()=>{PERR=true;draw(true)}));subs.push(onValue(ref(db,"bookings"),s=>{ALL=s.val()||{};ALLready=true;draw()},()=>{notice="Impossible de charger les demandes : vérifiez les règles Firebase.";draw(true)}));subs.push(onValue(ref(db,"private/address"),s=>{ADDR=s.val()||"";draw()},()=>{}))}
+    if(isAdmin){subs.push(onValue(ref(db,"private/formations"),s=>{try{FOR=s.val()?JSON.parse(s.val()):[]}catch(e){FOR=[]}draw()},()=>{}));subs.push(onValue(ref(db,"private/depenses"),s=>{try{DEP=s.val()?JSON.parse(s.val()):[]}catch(e){DEP=[]}draw()},()=>{}));subs.push(onValue(ref(db,"profiles"),s=>{PROFS=s.val()||{};PERR=false;draw()},()=>{PERR=true;draw(true)}));subs.push(onValue(ref(db,"bookings"),s=>{ALL=s.val()||{};ALLready=true;draw()},()=>{notice="Impossible de charger les demandes : vérifiez les règles Firebase.";draw(true)}));subs.push(onValue(ref(db,"private/address"),s=>{ADDR=s.val()||"";draw()},()=>{}))}
   }
   draw(true)});
 draw(true);
