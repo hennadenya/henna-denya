@@ -161,7 +161,19 @@ const app2=initializeApp(firebaseConfig,"second"),auth2=getAuth(app2),db2=getDat
 /* ===== RÉGLAGES FIXES (modifiables ici) ===== */
 /* Prestations : [nom, nom court, note, [[modèle, prix en €, durée en minutes], ...]] */
 const CATS0=[
- ["Henné naturel","Henné","Pour une main",[["XS",5,5],["S",8,10],["M",13,20],["L",16,30],["XL",18,40]]],
+["Henné naturel","Henné","Choisissez une zone du corps",[],[
+  ["Main",[["XS",5,5],["S",8,10],["M",13,20],["L",16,30],["XL",18,40]]],
+  ["Bras",[["Simple",15,15],["Moyen",20,20],["Chargé",25,25]]],
+  ["Dos",[["Simple",15,30],["Moyen",20,45],["Chargé",30,60]]],
+  ["Cou",[["Simple",15,15],["Moyen",20,20],["Chargé",25,25]]],
+  ["Épaule",[["Simple",15,15],["Moyen",20,20],["Chargé",25,25]]],
+  ["Torse",[["Simple",10,15],["Moyen",15,20],["Chargé",20,25]]],
+  ["Ventre",[["Simple",15,15],["Moyen",20,20],["Chargé",25,25]]],
+  ["Avant-bras",[["Simple",10,15],["Moyen",15,20],["Chargé",20,25]]],
+  ["Jambe",[["Simple",15,15],["Moyen",20,20],["Chargé",25,25]]],
+  ["Pieds",[["Simple",15,15],["Moyen",20,20],["Chargé",25,25]]],
+  ["Mini symboles",[["",5,10]]]
+]],
  /* Tatouage au jagua : choisir une ZONE, puis un modèle. Prix : [modèle, prix €, durée min].
     À CONFIRMER : durées estimées ; Cou, Épaule, Ventre, Main, Jambe, Pieds reprennent les prix du bras. */
  ["Tatouage au jagua","Jagua","Choisissez une zone du corps",[],[
