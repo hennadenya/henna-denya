@@ -251,11 +251,13 @@ function feeds(){const it=`<a href="https://www.tiktok.com/@${TT}" target="_blan
 function homeTab(){return `<h1 class="lg"><img src="${LOGO}" alt="Henna_denya"></h1><p class="c m">Nanterre · femmes uniquement</p><p class="c"><a class="btn" href="#reserver">Réserver</a></p>`+(isAdmin?`<p class="c"><a class="btn sec" href="#pro">Espace pro · ajouter un rendez-vous</a></p>`:"")+(notes().length?`<div class="ok">${notes().map(esc).join("<br>")}</div>`:"")+feeds()}
 const flat=c=>c[4]?c[4].flatMap(z=>z[1].map(m=>[(z[0]+" "+m[0]).trim(),m[1],m[2]])):c[3];
 const minP=z=>Math.min(...z[1].map(m=>m[1]));
-const QZ=/^(Main|Bras|Avant-bras|Épaule|Jambe|Pieds)/i,qOk=n=>QZ.test(String(n))&&/^(Henné|Jagua)$/.test(CATS[sel.ci||0][1]); /* zones à deux côtés (henné et jagua) : chaque côté a son propre modèle */
+const QZ=/^(Main|Bras|Avant-bras|Épaule|Jambe|Pieds)/i,cat1=()=>CATS[sel.ci||0][1],qOk=n=>QZ.test(String(n))&&cat1()==="Jagua",hOk=n=>QZ.test(String(n))&&cat1()==="Henné",twoOk=n=>qOk(n)||hOk(n); /* zones à deux côtés : jagua = même modèle x2 ; henné = un modèle au choix pour chaque main */
 function baseItem(k){const C=CATS[sel.ci||0];k=k==null?(sel.sz==null?0:sel.sz):k;if(C[4]){const z=C[4][sel.zi==null?0:sel.zi],m=z&&z[1][k];return m?[(z[0]+" "+m[0]).trim(),m[1],m[2]]:null}return C[3][k]||null}
 function selItem(){const r=baseItem();if(!r)return null;
-  if(qOk(r[0])&&sel.sz2!=null&&sel.sz2>=0){const C=CATS[sel.ci||0],z=C[4][sel.zi==null?0:sel.zi],s=baseItem(sel.sz2);
-    if(s)return["2 × "+z[0]+" ("+z[1][sel.sz==null?0:sel.sz][0]+" + "+z[1][sel.sz2][0]+")",r2(r[1]+s[1]),r[2]+s[2]]}
+  if(twoOk(r[0])){if(!sel.q)return null;if(sel.q===2){
+    if(qOk(r[0]))return["2 × "+r[0],r2(r[1]*2),r[2]*2];
+    const C=CATS[sel.ci||0],z=C[4][sel.zi==null?0:sel.zi],k1=sel.sz==null?0:sel.sz,k2=sel.sz2==null?k1:sel.sz2,s=baseItem(k2);
+    if(s)return[k1===k2?"2 × "+r[0]:"2 × "+z[0]+" ("+z[1][k1][0]+" + "+z[1][k2][0]+")",r2(r[1]+s[1]),r[2]+s[2]]}}
   return r}
 const rowsOf=c=>c[4]?c[4].map(z=>[z[0],z[1].length>1?z[1].map(m=>m[0]+" "+m[1]+" €").join(" · "):"","",(z[1].length>1?"dès ":"")+minP(z)+" €"]):c[3].map(m=>[c[1]+" "+m[0],"",m[2]+" min",m[1]+" €"]);
 const accRows=c=>c[4]?c[4].map(z=>[z[0],(z[1].length>1?"dès ":"")+eur(minP(z)/2)]):c[3].map(m=>[c[1]+" "+m[0],eur(m[1]/2)]);
@@ -293,8 +295,10 @@ function bookForm(){
   if(sel.hv)return `<h2>Bloquer mon créneau</h2><div class="tabs"><button class="chip ${sel.hv?"":"on"}" data-a="hv" data-v="0">Créer mon compte</button><button class="chip ${sel.hv?"on":""}" data-a="hv" data-v="1">Se connecter</button></div><label>Adresse e-mail</label><input id="be" type="email" autocomplete="email"><label>Mot de passe</label><input id="bp" type="password" autocomplete="current-password"><p style="margin:6px 0 0"><button type="button" class="lnk" data-a="eye" data-v="bp">Afficher le mot de passe</button></p><p><button class="btn" data-a="booklogin">Me connecter et bloquer</button></p><p class="err" data-err role="alert"></p>`;
   return `<h2>Bloquer mon créneau</h2><div class="tabs"><button class="chip ${sel.hv?"":"on"}" data-a="hv" data-v="0">Créer mon compte</button><button class="chip ${sel.hv?"on":""}" data-a="hv" data-v="1">Se connecter</button></div><p class="m">Pour bloquer ce créneau, remplissez vos informations. Votre compte client est créé automatiquement : vous retrouverez vos rendez-vous dans « Mon espace ».</p><label>Prénom et nom</label><input id="bn" autocomplete="name"><label>Téléphone</label><input id="bt" type="tel" autocomplete="tel"><label>Adresse e-mail</label><input id="be" type="email" autocomplete="email"><label>Mot de passe (6 caractères minimum)</label><input id="bp" type="password" autocomplete="new-password"><p style="margin:6px 0 0"><button type="button" class="lnk" data-a="eye" data-v="bp">Afficher le mot de passe</button></p><p><button class="btn" data-a="bookcreate">Bloquer mon créneau</button></p><p class="err" data-err role="alert"></p>`}
 function bookTab(){
-  const ci=sel.ci||0,szi=sel.sz==null?0:sel.sz,zi=sel.zi==null?0:sel.zi,C=CATS[ci],sv=selItem(),dur=sv?sv[2]:30,mods=C[4]?C[4][zi][1]:C[3];let h=`<h2 class="q">Quelle prestation ?</h2><div class="zn">`+CATS.map((c,i)=>`<button class="${ci===i?"on":""}" data-a="cat" data-v="${i}">${c[0]}</button>`).join("")+`</div>`+(C[4]?`<label>Quelle zone ?</label><div class="zn">`+C[4].map((z,i)=>`<button class="${zi===i?"on":""}" data-a="zone" data-v="${i}">${z[0]}</button>`).join("")+`</div>`:"")+`<label>${C[4]&&qOk(C[4][zi][0])?"Premier modèle":"Taille / modèle"}</label><div class="zn">`+mods.map((s,i)=>`<button class="${szi===i?"on":""}" data-a="size" data-v="${i}">${s[0]||"Tous les modèles"}<small>${s[1]} € · ${s[2]} min</small></button>`).join("")+`</div>`;
-  const bi=baseItem();if(bi&&qOk(bi[0]))h+=`<label>Deuxième modèle (facultatif)</label><div class="zn"><button class="${sel.sz2==null||sel.sz2<0?"on":""}" data-a="size2" data-v="-1">Aucune<small>un seul côté</small></button>`+mods.map((s,i)=>`<button class="${sel.sz2===i?"on":""}" data-a="size2" data-v="${i}">${s[0]}<small>+ ${s[1]} € · ${s[2]} min</small></button>`).join("")+`</div>`;
+  const ci=sel.ci||0,szi=sel.sz==null?0:sel.sz,zi=sel.zi==null?0:sel.zi,C=CATS[ci],sv=selItem(),dur=sv?sv[2]:30,mods=C[4]?C[4][zi][1]:C[3];let h=`<h2 class="q">Quelle prestation ?</h2><div class="zn">`+CATS.map((c,i)=>`<button class="${ci===i?"on":""}" data-a="cat" data-v="${i}">${c[0]}</button>`).join("")+`</div>`+(C[4]?`<label>Quelle zone ?</label><div class="zn">`+C[4].map((z,i)=>`<button class="${zi===i?"on":""}" data-a="zone" data-v="${i}">${z[0]}</button>`).join("")+`</div>`:"")+`<label>${C[4]&&hOk(C[4][zi][0])&&sel.q===2?"Modèle de la 1re main / du 1er côté":"Taille / modèle"}</label><div class="zn">`+mods.map((s,i)=>`<button class="${szi===i?"on":""}" data-a="size" data-v="${i}">${s[0]||"Tous les modèles"}<small>${s[1]} € · ${s[2]} min</small></button>`).join("")+`</div>`;
+  const bi=baseItem();if(bi&&twoOk(bi[0])){h+=`<label>Un seul ou les deux ? (mains, bras, jambes…)</label><div class="zn"><button class="${sel.q===1?"on":""}" data-a="qty" data-v="1">Un seul<small>${eur(bi[1])} · ${bi[2]} min</small></button><button class="${sel.q===2?"on":""}" data-a="qty" data-v="2">Les deux<small>${qOk(bi[0])?eur(r2(bi[1]*2))+" · "+(bi[2]*2)+" min":"modèle au choix pour chacune"}</small></button></div>`;
+    if(hOk(bi[0])&&sel.q===2){const k2=sel.sz2==null?szi:sel.sz2;h+=`<label>Modèle de la 2e main / du 2e côté</label><div class="zn">`+mods.map((s,i)=>`<button class="${k2===i?"on":""}" data-a="size2" data-v="${i}">${s[0]||"Tous les modèles"}<small>${s[1]} € · ${s[2]} min</small></button>`).join("")+`</div>`}
+    if(!sel.q)h+=`<p class="m">Choisissez « un seul » ou « les deux » pour voir les dates.</p>`}
   if(sv){const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+(sel.mo||0));const y=base.getFullYear(),m=base.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),mo=sel.mo||0,today=ymd(new Date());
     h+=`<label>Date</label><div class="calh"><button class="btn sm sec" data-a="mo" data-v="-1" ${mo<=0?"disabled":""}>‹</button><b>${esc(base.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}</b><button class="btn sm sec" data-a="mo" data-v="1" ${mo>=3?"disabled":""}>›</button></div><div class="cal">`+["L","M","M","J","V","S","D"].map(x=>`<i>${x}</i>`).join("");
     for(let i=0;i<first;i++)h+="<span></span>";
@@ -310,9 +314,9 @@ function bookTab(){
 
 function applyTarifs(){if(S.tarifs===lastT)return;lastT=S.tarifs;let t=null;try{t=S.tarifs?JSON.parse(S.tarifs):null}catch(e){}
   const ok=Array.isArray(t)&&t.length&&t.every(c=>Array.isArray(c)&&typeof c[0]==="string"&&(Array.isArray(c[4])?c[4].length&&c[4].every(z=>Array.isArray(z[1])&&z[1].length):Array.isArray(c[3])&&c[3].length));
-  CATS=ok?t:CATS0;TD=null;sel.sz2=undefined;sel.ci=undefined;sel.zi=undefined;sel.sz=undefined;sel.date=null;sel.time=null}
+  CATS=ok?t:CATS0;TD=null;sel.q=undefined;sel.sz2=undefined;sel.ci=undefined;sel.zi=undefined;sel.sz=undefined;sel.date=null;sel.time=null}
 const r2=n=>Math.round(n*100)/100;
-const chk=()=>{const sv=selItem();if(!sv)return "Choisissez la prestation, la zone et le modèle.";if(!sel.date||!sel.time)return "Choisissez une date et une heure.";if(blocks(sel.time,sv[2]).some(k=>(BUSY[sel.date]||{})[k]))return "Ce créneau vient d’être pris, choisissez-en un autre.";return ""};
+const chk=()=>{const bi=baseItem();if(bi&&twoOk(bi[0])&&!sel.q)return "Choisissez si vous voulez un seul côté ou les deux (main, bras…).";const sv=selItem();if(!sv)return "Choisissez la prestation, la zone et le modèle.";if(!sel.date||!sel.time)return "Choisissez une date et une heure.";if(blocks(sel.time,sv[2]).some(k=>(BUSY[sel.date]||{})[k]))return "Ce créneau vient d’être pris, choisissez-en un autre.";return ""};
 function applyPromos(){if(S.promos===lastP)return;lastP=S.promos;let t=[];try{t=S.promos?JSON.parse(S.promos):[]}catch(e){}PROMOS=Array.isArray(t)?t:[];PD=null;if(sel.promo&&!findPromo(sel.promo.code))sel.promo=null}
 function findPromo(c){c=String(c||"").trim().toUpperCase();if(!c)return null;const t=ymd(new Date());return PROMOS.find(p=>String(p.code).trim().toUpperCase()===c&&p.actif!==false&&(!p.fin||p.fin>=t))||null}
 function disc(a){const p=sel.promo;if(!p)return 0;const v=p.type==="eur"?+p.value:a*(+p.value)/100;return Math.min(a,r2(v))}
@@ -433,8 +437,9 @@ $("app").addEventListener("click",async ev=>{
   else if(a==="reset"){const e=$("em").value.trim();if(!e)notice="Entrez votre e-mail puis touchez « Mot de passe oublié ».";else{await sendPasswordResetEmail(auth,e);notice="E-mail de réinitialisation envoyé."}}
   else if(a==="logout"){await signOut(auth)}
   else if(a==="saveprof"){const nom=$("pn").value.trim(),tel=$("pt").value.trim();if(!nom||!tel)notice="Renseignez votre nom et votre téléphone.";else{PROF={...PROF,nom,tel};await set(ref(db,"profiles/"+user.uid),PROF);notice="Compte enregistré ✓"+(sel.date&&sel.time?" Retournez dans « Réserver » pour envoyer votre demande.":"")}}
-  else if(a==="cat"){sel.sz2=undefined;sel.ci=+v;sel.sz=undefined;sel.zi=undefined;sel.date=null;sel.time=null}
-  else if(a==="zone"){sel.sz2=undefined;sel.zi=+v;sel.sz=undefined;sel.date=null;sel.time=null}
+  else if(a==="cat"){sel.q=undefined;sel.sz2=undefined;sel.ci=+v;sel.sz=undefined;sel.zi=undefined;sel.date=null;sel.time=null}
+  else if(a==="zone"){sel.q=undefined;sel.sz2=undefined;sel.zi=+v;sel.sz=undefined;sel.date=null;sel.time=null}
+  else if(a==="qty"){sel.q=+v;sel.date=null;sel.time=null}
   else if(a==="size2"){sel.sz2=+v;sel.date=null;sel.time=null}
   else if(a==="size"){sel.sz=+v;sel.date=null;sel.time=null}
   else if(a==="mo"){sel.mo=(sel.mo||0)+ +v}
@@ -512,7 +517,7 @@ $("app").addEventListener("click",async ev=>{
       const fix=(m,needName)=>{m[0]=String(m[0]).trim();m[1]=Math.round(parseFloat(String(m[1]).replace(",","."))*100)/100;m[2]=parseInt(m[2],10);if(needName&&!m[0])bad="Un modèle n’a pas de nom.";if(isNaN(m[1])||m[1]<0)bad="Un prix n’est pas valide.";if(isNaN(m[2])||m[2]<5)bad="Une durée n’est pas valide (5 minutes minimum)."};
       out.forEach(c=>{if(c[4])c[4].forEach(z=>{z[0]=String(z[0]).trim();if(!z[0])bad="Une zone n’a pas de nom.";z[1].forEach(m=>fix(m,z[1].length>1))});else c[3].forEach(m=>fix(m,true))});
       if(bad){notice=bad;throw 0}
-      await set(ref(db,"settings/tarifs"),JSON.stringify(out));CATS=out;lastT=JSON.stringify(out);TD=null;sel.ci=undefined;sel.zi=undefined;sel.sz=undefined;sel.sz2=undefined;sel.date=null;sel.time=null;notice="Tarifs enregistrés ✓"}
+      await set(ref(db,"settings/tarifs"),JSON.stringify(out));CATS=out;lastT=JSON.stringify(out);TD=null;sel.ci=undefined;sel.zi=undefined;sel.sz=undefined;sel.sz2=undefined;sel.q=undefined;sel.date=null;sel.time=null;notice="Tarifs enregistrés ✓"}
     else if(a==="treset"){if(sel.cf!=="treset"){sel.cf="treset";notice="Touchez encore une fois pour remettre les tarifs d’origine."}else{sel.cf=null;await remove(ref(db,"settings/tarifs"));CATS=CATS0;lastT=undefined;TD=null;notice="Tarifs d’origine remis ✓"}}
     else if(a==="savehours"){const o={};for(let g=0;g<7;g++){const x=$("hr"+g).value.trim();if(x&&!/^\d{1,2}:\d{2}-\d{1,2}:\d{2}$/.test(x)){notice="Format attendu : 14:00-19:00 (vide si fermé).";throw 0}o[g]=x}await set(ref(db,"settings/hours"),o);notice="Horaires enregistrés ✓"}
     else if(a==="close"){const d=$("cd").value;if(d){await set(ref(db,"settings/closed/"+d),true);notice="Jour fermé ✓"}}
