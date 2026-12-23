@@ -294,10 +294,10 @@ document.addEventListener("click",async e=>{const nv=document.getElementById("na
     const deja=Object.entries(PANIER).reduce((t,[n,q])=>t+(n===a.nom||n.startsWith(a.nom+" (")?q:0),0);if(a.stock!==""&&deja>=+a.stock)return;PANIER[k]=(PANIER[k]||0)+1}
   document.getElementById("liste").textContent=panierTxt()||"Votre panier est vide."});
 /* Vos identifiants EmailJS (emailjs.com) */
-const MAIL={service:"",template:"",key:"",vous:"hennadenya@gmail.com"};
+const MAIL={service:"service_5q51xj5",template:"template_gdfwnka",key:"x0Yw49H3ueqBgzq2k",vous:"hennadenya@gmail.com"};
 const STATUTS=["Reçue","En cours de traitement","Expédiée","Livrée","Annulée"];
 let CMD={},ADM=false,moi=null,stopCmd=null;
-const envoyer=(to,subject,message)=>{if(!MAIL.key||!to)return Promise.resolve(false);return fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:MAIL.service,template_id:MAIL.template,user_id:MAIL.key,template_params:{to_email:to,subject,message}})}).then(r=>r.ok).catch(()=>false)};
+const envoyer=(to,subject,message)=>{if(!MAIL.key||!MAIL.template||!to)return Promise.resolve(false);return fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:MAIL.service,template_id:MAIL.template,user_id:MAIL.key,template_params:{to_email:to,subject,message}})}).then(r=>r.ok).catch(()=>false)};
 const carte=(u,id,c)=>`<div class="bk"><p><b>${sx(id)}</b> · ${sx(c.statut)}${c.suivi?"<br>Suivi : "+sx(c.suivi):""}</p><p style="white-space:pre-wrap">${sx(c.texte)}</p>`+(ADM?`<label>Statut<select id="st-${id}">${STATUTS.map(x=>`<option ${x===c.statut?"selected":""}>${x}</option>`).join("")}</select></label><label>Numéro de suivi<input id="su-${id}" value="${sx(c.suivi||"")}"></label><button type="button" class="btn" data-maj="${sx(u)}|${sx(id)}">Mettre à jour</button>`:"")+`</div>`;
 const liste=o=>Object.entries(o).flatMap(([u,l])=>Object.entries(l||{}).map(([id,c])=>[u,id,c])).sort((a,b)=>b[2].date-a[2].date);
 const mesCmd=()=>moi&&!ADM&&liste(CMD).length?`<h2>Mes commandes</h2>`+liste(CMD).map(x=>carte(...x)).join(""):"";
@@ -306,7 +306,7 @@ onAuthStateChanged(auth,async u=>{moi=u;ADM=false;CMD={};if(stopCmd){stopCmd();s
   try{ADM=(await get(ref(db,"admins/"+u.uid))).exists()}catch(e){}
   stopCmd=onValue(ref(db,ADM?"commandes":"commandes/"+u.uid),s=>{const v=s.val()||{};CMD=ADM?v:{[u.uid]:v};draw()},()=>{})});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-maj]");if(!b)return;const[u,id]=b.dataset.maj.split("|"),c=CMD[u][id],statut=document.getElementById("st-"+id).value,suivi=document.getElementById("su-"+id).value.trim();b.blur();
-  try{await update(ref(db,`commandes/${u}/${id}`),{statut,suivi});const ok=await envoyer(c.email,`Commande ${id} : ${statut}`,`Votre commande ${id} est : ${statut}.`+(suivi?`\nNuméro de suivi : ${suivi}`:""));draw(true);document.getElementById("majmsg").textContent=ok?"Mis à jour, mail envoyé ✓":"Mis à jour, mais le mail n’est pas parti."}catch(x){document.getElementById("majmsg").textContent="La mise à jour a échoué."}});
+  try{await update(ref(db,`commandes/${u}/${id}`),{statut,suivi});const ok=await envoyer(c.email,`Commande n° ${id} : ${statut}`,`Bonjour,\n\nVotre commande n° ${id} `+({"Reçue":"a bien été reçue","En cours de traitement":"est en cours de traitement","Expédiée":"a été expédiée","Livrée":"a été livrée","Annulée":"a été annulée"})[statut]+"."+(suivi?`\nNuméro de suivi : ${suivi}`:""));draw(true);document.getElementById("majmsg").textContent=ok?"Mis à jour, mail envoyé ✓":"Mis à jour, mais le mail n’est pas parti."}catch(x){document.getElementById("majmsg").textContent="La mise à jour a échoué."}});
 document.addEventListener("submit",async e=>{if(e.target.id!=="shopf")return;e.preventDefault();const f=e.target,o=document.getElementById("cmd"),btn=f.querySelector("button");
   if(!panierTxt()){o.textContent="Ajoutez un article au panier.";return}
   if(!moi){o.textContent="Connectez-vous (icône compte en haut) pour passer commande.";return}
@@ -314,7 +314,7 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="shopf")return;e.p
   const texte="Articles : "+panierTxt()+"\n"+[...d].map(([k,v])=>k+" : "+v).join("\n")+"\nFrais de livraison : "+frais(mode)+"\n"+totalTxt(mode);
   const txt=totalTxt(mode),mt=txt.startsWith("Total avec")?(()=>{let t=0;for(const[k,q]of Object.entries(PANIER)){const x=ARTS.find(x=>k===x.nom||k.startsWith(x.nom+" ("));t+=q*num(x.prix)}return t+num(FRAIS[mode])})():null,total=mt;btn.disabled=true;
   try{await set(ref(db,`commandes/${moi.uid}/${id}`),{texte,email,statut:"Reçue",suivi:"",date:Date.now()})}catch(x){btn.disabled=false;o.textContent="La commande n’a pas pu être enregistrée. Contactez @Henna_denya sur Instagram.";return}
-  const ok=await envoyer(email,`Commande ${id} reçue`,`Merci ! Votre commande ${id} est bien reçue.\n\n${texte}`);envoyer(MAIL.vous,`Nouvelle commande ${id}`,texte);fetch("https://ntfy.sh/hennadenya-775021848c",{method:"POST",body:"Nouvelle commande "+id}).catch(()=>{});
+  const ok=await envoyer(email,`Commande n° ${id} en cours de traitement`,`Bonjour,\n\nVotre commande n° ${id} est en cours de traitement.\n\n${texte}`);envoyer(MAIL.vous,`Nouvelle commande ${id}`,texte);fetch("https://ntfy.sh/hennadenya-775021848c",{method:"POST",body:"Nouvelle commande "+id}).catch(()=>{});
   for(const k in PANIER)delete PANIER[k];document.getElementById("liste").textContent="Votre panier est vide.";btn.disabled=false;o.textContent=`Commande ${id} enregistrée ✓`+(ok?" Un mail de confirmation vous a été envoyé.":" Notez bien ce numéro.");
   const tt=total;if(tt!==null){const l=document.createElement("a");l.href="https://www.paypal.me/hennadenya/"+tt.toFixed(2)+"EUR";l.target="_blank";l.rel="noopener";l.className="btn";l.style.cssText="display:block;margin-top:12px;text-align:center";l.textContent="Payer "+eur(tt)+" avec PayPal";o.append(l)}
   o.append("\nIndiquez le numéro "+id+" dans le message du paiement."+(tt===null?" Le montant vous sera confirmé avant paiement.":""))});
